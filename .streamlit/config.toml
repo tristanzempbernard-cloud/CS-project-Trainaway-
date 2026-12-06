@@ -1,0 +1,15 @@
+# Dark, warm theme. Colours chosen to feel like a dimly lit gym at night:
+# charcoal background, chalk-white text, one warm orange accent.
+[theme]
+base = "dark"
+primaryColor = "#FF8A3D"
+backgroundColor = "#111214"
+secondaryBackgroundColor = "#1C1E23"
+textColor = "#ECE8E1"
+font = "sans serif"
+
+[server]
+headless = true
+
+[client]
+toolbarMode = "minimal"   # no Deploy button or developer menu

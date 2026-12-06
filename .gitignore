@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+trainaway.db
+.venv/
+.DS_Store
+streamlit.log
+.pytest_cache/
