@@ -15,6 +15,8 @@ import streamlit as st
 from data.db import (PRICE_LIMITS, PRICE_TYPES, add_user_price, community_monthly_prices, db_stats,
                      load_gyms, load_user_prices)
 from ml.price_model import evaluate_and_train
+from utils.charts import (feature_importance_bar, model_comparison_bar, price_distribution,
+                          ridge_coefficients_bar)
 from utils.constants import CITIES
 from utils.ui import (city_label, footer, get_gyms, get_metrics, get_trip, page_header, refresh_data,
                       section, setup_page, stat_tiles)
@@ -109,5 +111,17 @@ if st.button("Retrain model", type="primary", icon=":material/model_training:", 
     st.success(f"Retrained on {new['n_rows']} gyms ({new['n_community_rows']} from users). "
                f"{new['best_model']}: ±{new_mae[0]:.1f} CHF/month on unseen brands, "
                f"vs ±{new_mae[1]:.1f} for the city-average baseline.")
+  
+if metrics:
+    section("Model", "How good is the fair-price model?",
+            "Error of each model on unseen brands vs. a random split, and what drives the price.")
+    st.plotly_chart(model_comparison_bar(metrics["results"]), width="stretch")
+    t1, t2, t3 = st.tabs(["Ridge coefficients", "Feature importance", "Prices per city"])
+    with t1:
+        st.plotly_chart(ridge_coefficients_bar(metrics["ridge_coefficients"]), width="stretch")
+    with t2:
+        st.plotly_chart(feature_importance_bar(metrics["feature_importance"]), width="stretch")
+    with t3:
+        st.plotly_chart(price_distribution(gyms), width="stretch")
 
 footer()
