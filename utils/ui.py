@@ -126,6 +126,7 @@ def setup_page(title: str, icon: str = "🏋️") -> None:
 
     st.set_page_config must be the first Streamlit call on every page.
     """
+    # Browser tab title + icon and use the full screed width
     st.set_page_config(page_title=f"{title} · TrainAway", page_icon=icon, layout="wide")
     st.markdown(_CSS, unsafe_allow_html=True)
     _bootstrap()
