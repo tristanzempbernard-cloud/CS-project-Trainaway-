@@ -91,7 +91,7 @@ Hinweis: Eine Stelle kann mehrere Markierungen tragen.
 ### Nicht erfasst bzw. nicht vorhanden
 
 - **Kein** `pyproject.toml`/`setup.py`/`setup.cfg`, **keine** Notebooks, **keine** `.rst`-Dateien.
-- **Daten-Begleitdateien:** keine vorhanden. `data/gyms_raw_NOTES.md` wird an drei Stellen referenziert (`docs/about_and_model.md`, `ml/features.py`, `utils/constants.py`), liegt aber nicht im Repo.
+- **Daten-Begleitdateien:** keine vorhanden. `data/gyms_raw_NOTES.md` wurde früher referenziert; die Verweise sind entfernt (W11).
 - **`data/gyms_prices.csv`:** enthält Freitext-Spalten `price_notes` und `facility_source` (pro Gym, Rohdaten, nicht Doku). Nicht in die Statistik aufgenommen; Umfang siehe Abschnitt Data/ML.
 - **`ml/metrics.json`:** einziger Text ist der Wert von `cv` ("GroupKFold(5) by brand; KFold(5) shown for comparison"), wird vom Code erzeugt.
 - **`docs/review/layout/`, `docs/screenshots/`:** nur Bilder. `.gitignore`: keine Kommentare.
@@ -435,7 +435,7 @@ The longer voice-over text is in `docs/video_script.md`.
 
 **`docs/video_brief.md:39–45`** · Kat. 1 · 117 Wörter · Abschnitt: Key numbers to say
 
-- Markierung: redundant mit README/about_and_model (Zahlen konsistent)
+- Markierung: redundant mit README (Zahlen konsistent)
 
 ````text
 ## Key numbers to say
@@ -495,7 +495,7 @@ Answer from the contribution matrix. Every member should be able to explain the 
 
 **`docs/video_brief.md:81–99`** · Kat. 1 · 243 Wörter · Abschnitt: Notes for the reflection on the development process
 
-- Markierung: (neu: Entwicklungsprozess aus README/about_and_model hierher verschoben, nur für das Video)
+- Markierung: (neu: Notizen zum Entwicklungsprozess, aus der Doku hierher verschoben, nur für das Video)
 
 ````text
 ## Notes for the reflection on the development process
@@ -1247,7 +1247,7 @@ Cheapest for your stay: **{winner['name']}**, {chf(winner['total_cost_chf'])} vi
 
 **`views/3_Compare.py:82–83`** · Kat. 5 · 18 Wörter · UI: caption()
 
-- Markierung: redundant mit about_and_model Z. 44–45 und README "Data sources" (Facility-Zustände)
+- Markierung: redundant mit README "Data sources" (Facility-Zustände)
 
 ````text
 ✓ = the gym says it offers this · ✗ = the gym's own facility list doesn't include it · ? = the gym doesn't say.
@@ -2374,7 +2374,7 @@ That looks unusual: we accept {low}–{high} CHF for this price type.
 
 **`data/db.py:189–195`** · Kat. 3 · 59 Wörter · Docstring def apply_user_prices
 
-- Markierung: redundant mit README Z. 101–103, about_and_model Z. 25–28, `views/4_Add_a_Price.py`-Docstring
+- Markierung: redundant mit README "How the cost for a stay is calculated" und `views/4_Add_a_Price.py`-Docstring
 
 ````text
     """Use user-submitted prices for gyms that publish no price at all.
@@ -2683,7 +2683,7 @@ _9 kurze Kommentare (50 Wörter) nur gezählt._
 
 **`ml/price_model.py:1–30`** · Kat. 3 · 228 Wörter · Docstring Modul
 
-- Markierung: lang; redundant mit `docs/about_and_model.md` (How we test it) und README ML-Abschnitt
+- Markierung: lang; redundant mit README ML-Abschnitt (Code-Kommentar, bleibt; Kriterium 6)
 
 ````text
 """The "fair price" model: what SHOULD a gym cost per month, given what it offers?
