@@ -2,8 +2,8 @@
 
 > Review-Hilfsdatei. **Vor dem Merge in `main` wieder löschen.** Hier wird nichts gekürzt oder umformuliert, nur erfasst und markiert.
 
-- **Erfasster Stand:** Branch `review-fabian`, Commit `5b51e0d64996e7838b353c322bb19d8211a85fd5` (2026-12-08 18:20:54 UTC)
-- **Update:** Neu erstellt nach den Korrekturen der Widersprüche W1–W26 (Commit `5b51e0d`). Texte, Zeilennummern, Wortzahlen und Markierungen entsprechen diesem Stand; der Status jeder Korrektur steht am Ende. Erste Fassung: Commit `448c231`.
+- **Erfasster Stand:** Branch `review-fabian`, Commit `3ca0d907e992a54867a5c8da81e2cf58acfec018` (2026-12-08 18:58:57 UTC)
+- **Update:** Neu erstellt nach Aufgabe 3 (Kürzung redundanter Texte und der Änderungshistorie, Commit `3ca0d90`). Texte, Zeilennummern, Wortzahlen und Markierungen entsprechen diesem Stand; was umgesetzt wurde, steht am Ende. Frühere Fassungen: `448c231` (erste Erfassung), `5b51e0d` (nach W1–W26).
 - **Parallel laufende Sessions** (Textkorrekturen, Layout, Vorgängerprojekt-Verweise) können Zeilennummern und Texte inzwischen verändert haben. Vor dem Kürzen die Stelle per Suche nach dem Originaltext wiederfinden, nicht nur über die Zeilennummer.
 
 ## Kurzanleitung zum Lesen
@@ -14,7 +14,7 @@
 - **AI-note-Header (Kat. 2)** sind gesondert gekennzeichnet: **Kursregel: bleibt erhalten, höchstens straffen nach Rücksprache.**
 - **Wortzahl:** Anzahl Leerzeichen-getrennter Tokens mit mindestens einem Buchstaben oder einer Ziffer, inklusive `#`/`"""`-freier Inhalte; Platzhalter wie `{trip.stay_days}` zählen als ein Wort. Markdown-Tabellen und Code-Beispiele in Doku-Abschnitten sind mitgezählt.
 - **Kurze technische Kommentare** (1 Zeile, unter ~15 Wörtern) und **kurze UI-Strings** (unter 6 Wörtern: Buttons, Feldlabels, Seitentitel) sind nur gezählt (Spalten "kurz" in der Dateitabelle), nicht einzeln gelistet.
-- Die Gliederung pro Datei folgt den Gruppen Doku, App/Views, Utils, Data/ML, Tests, Config. Am Ende: größte Kürzungskandidaten und inhaltliche Widersprüche.
+- Die Gliederung pro Datei folgt den Gruppen Doku, App/Views, Utils, Data/ML, Tests, Config. Am Ende: AI-Header-Überblick, Umsetzung von Aufgabe 3 und Status der Widersprüche.
 
 ## Gesamtstatistik
 
@@ -22,13 +22,13 @@
 
 | Kat. | Beschreibung | Stellen | Wörter |
 |---|---|---:|---:|
-| 1 | Markdown-/Textdokument | 39 | 6'606 |
-| 2 | AI-note-/Kopfkommentar | 18 | 537 |
-| 3 | Docstring | 97 | 3'046 |
-| 4 | Kommentarblock / langer Kommentar | 40 | 1'128 |
-| 5 | Sichtbarer UI-Text | 60 | 1'133 |
-| 6 | Sonstige Metadaten | 7 | 130 |
-| | **Summe** | **261** | **12'580** |
+| 1 | Markdown-/Textdokument | 21 | 4'230 |
+| 2 | AI-note-/Kopfkommentar | 18 | 379 |
+| 3 | Docstring | 97 | 2'889 |
+| 4 | Kommentarblock / langer Kommentar | 40 | 1'110 |
+| 5 | Sichtbarer UI-Text | 60 | 1'132 |
+| 6 | Sonstige Metadaten | 7 | 124 |
+| | **Summe** | **243** | **9'864** |
 | | Nur gezählt: kurze Kommentare | 98 | 718 |
 | | Nur gezählt: kurze UI-Strings (inkl. Seitentitel) | 58 | 161 |
 
@@ -36,58 +36,55 @@
 
 | Gruppe | Datei | Stellen | Wörter | davon Kat. 1/2/3/4/5/6 (Wörter) | kurze Kommentare (Anz./Wörter) | kurze UI-Strings (Anz./Wörter) |
 |---|---|---:|---:|---|---|---|
-| Doku | `README.md` | 10 | 1496 | 1496/0/0/0/0/0 | 0/0 | 0/0 |
-| Doku | `docs/about_and_model.md` | 9 | 1276 | 1276/0/0/0/0/0 | 0/0 | 0/0 |
-| Doku | `docs/contributions_and_ai.md` | 2 | 537 | 537/0/0/0/0/0 | 0/0 | 0/0 |
-| Doku | `docs/proposal.md` | 8 | 1267 | 1267/0/0/0/0/0 | 0/0 | 0/0 |
-| Doku | `docs/video_brief.md` | 8 | 1296 | 1296/0/0/0/0/0 | 0/0 | 0/0 |
-| Doku | `docs/video_script.md` | 1 | 617 | 617/0/0/0/0/0 | 0/0 | 0/0 |
+| Doku | `README.md` | 10 | 1924 | 1924/0/0/0/0/0 | 0/0 | 0/0 |
+| Doku | `docs/video_brief.md` | 9 | 1569 | 1569/0/0/0/0/0 | 0/0 | 0/0 |
+| Doku | `docs/video_script.md` | 1 | 620 | 620/0/0/0/0/0 | 0/0 | 0/0 |
 | Doku | `static/README.md` | 1 | 117 | 117/0/0/0/0/0 | 0/0 | 0/0 |
-| App/Views | `app.py` | 3 | 175 | 0/11/149/15/0/0 | 1/11 | 5/10 |
-| App/Views | `views/0_Home.py` | 16 | 594 | 0/45/138/42/369/0 | 6/54 | 9/27 |
-| App/Views | `views/1_Find_a_Gym.py` | 19 | 322 | 0/40/69/29/184/0 | 6/54 | 14/38 |
-| App/Views | `views/2_Gym_Details.py` | 19 | 409 | 0/29/63/50/267/0 | 9/84 | 12/41 |
-| App/Views | `views/3_Compare.py` | 7 | 190 | 0/25/48/64/53/0 | 1/12 | 2/7 |
-| App/Views | `views/4_Add_a_Price.py` | 16 | 355 | 0/38/58/56/203/0 | 2/11 | 13/32 |
+| App/Views | `app.py` | 3 | 101 | 0/11/75/15/0/0 | 1/11 | 5/10 |
+| App/Views | `views/0_Home.py` | 16 | 487 | 0/21/55/42/369/0 | 6/54 | 9/27 |
+| App/Views | `views/1_Find_a_Gym.py` | 19 | 296 | 0/14/69/29/184/0 | 6/54 | 14/38 |
+| App/Views | `views/2_Gym_Details.py` | 19 | 383 | 0/14/63/40/266/0 | 9/84 | 12/41 |
+| App/Views | `views/3_Compare.py` | 7 | 179 | 0/14/48/64/53/0 | 1/12 | 2/7 |
+| App/Views | `views/4_Add_a_Price.py` | 16 | 334 | 0/17/58/56/203/0 | 2/11 | 13/32 |
 | Utils | `utils/__init__.py` | 1 | 6 | 0/0/6/0/0/0 | 0/0 | 0/0 |
-| Utils | `utils/charts.py` | 17 | 359 | 0/48/224/87/0/0 | 7/44 | 0/0 |
-| Utils | `utils/constants.py` | 16 | 561 | 0/48/57/456/0/0 | 12/63 | 0/0 |
+| Utils | `utils/charts.py` | 17 | 343 | 0/32/224/87/0/0 | 7/44 | 0/0 |
+| Utils | `utils/constants.py` | 16 | 531 | 0/25/57/449/0/0 | 12/63 | 0/0 |
 | Utils | `utils/cost_optimizer.py` | 7 | 233 | 0/14/202/17/0/0 | 3/34 | 0/0 |
 | Utils | `utils/geo.py` | 6 | 206 | 0/24/182/0/0/0 | 4/30 | 0/0 |
 | Utils | `utils/scoring.py` | 3 | 83 | 0/17/66/0/0/0 | 8/90 | 0/0 |
-| Utils | `utils/ui.py` | 27 | 579 | 0/57/397/79/46/0 | 5/33 | 3/6 |
+| Utils | `utils/ui.py` | 27 | 558 | 0/35/398/79/46/0 | 5/33 | 3/6 |
 | Data/ML | `data/__init__.py` | 1 | 6 | 0/0/6/0/0/0 | 0/0 | 0/0 |
 | Data/ML | `data/db.py` | 18 | 486 | 0/19/422/34/11/0 | 6/35 | 0/0 |
 | Data/ML | `data/osm_api.py` | 5 | 183 | 0/26/141/16/0/0 | 1/7 | 0/0 |
 | Data/ML | `data/transport_api.py` | 6 | 215 | 0/38/177/0/0/0 | 2/15 | 0/0 |
 | Data/ML | `ml/__init__.py` | 1 | 7 | 0/0/7/0/0/0 | 0/0 | 0/0 |
 | Data/ML | `ml/features.py` | 8 | 274 | 0/14/163/97/0/0 | 10/54 | 0/0 |
-| Data/ML | `ml/price_model.py` | 18 | 587 | 0/30/471/86/0/0 | 9/50 | 0/0 |
+| Data/ML | `ml/price_model.py` | 18 | 585 | 0/30/470/85/0/0 | 9/50 | 0/0 |
 | Tests | `tests/test_core.py` | 3 | 73 | 0/14/0/0/0/59 | 6/37 | 0/0 |
-| Config | `.streamlit/config.toml` | 4 | 59 | 0/0/0/0/0/59 | 0/0 | 0/0 |
+| Config | `.streamlit/config.toml` | 4 | 53 | 0/0/0/0/0/53 | 0/0 | 0/0 |
 | Config | `requirements.txt` | 1 | 12 | 0/0/0/0/0/12 | 0/0 | 0/0 |
 
 ### Pro Gruppe
 
 | Gruppe | Stellen | Wörter | Anteil |
 |---|---:|---:|---:|
-| Doku | 39 | 6'606 | 53% |
-| App/Views | 80 | 2'045 | 16% |
-| Utils | 77 | 2'027 | 16% |
-| Data/ML | 57 | 1'758 | 14% |
+| Doku | 21 | 4'230 | 43% |
+| App/Views | 80 | 1'780 | 18% |
+| Utils | 77 | 1'960 | 20% |
+| Data/ML | 57 | 1'756 | 18% |
 | Tests | 3 | 73 | 1% |
-| Config | 5 | 71 | 1% |
+| Config | 5 | 65 | 1% |
 
 ### Markierungen
 
 | Markierung | Stellen | Wörter |
 |---|---:|---:|
-| lang | 23 | 4'365 |
-| redundant mit … | 44 | 5'592 |
-| veraltet/widersprüchlich? | 8 | 1'493 |
-| AI-typisch | 13 | 1'321 |
-| abweichendes Format (AI-Header) | 4 | 95 |
-| unauffällig (leer) | 192 | 4'778 |
+| lang | 14 | 2'281 |
+| redundant mit … | 26 | 2'665 |
+| veraltet/widersprüchlich? | 1 | 146 |
+| AI-typisch | 7 | 410 |
+| abweichendes Format (AI-Header) | 4 | 72 |
+| unauffällig (leer) | 198 | 5'339 |
 
 Hinweis: Eine Stelle kann mehrere Markierungen tragen.
 
@@ -105,11 +102,11 @@ Hinweis: Eine Stelle kann mehrere Markierungen tragen.
 
 ### Gruppe: Doku
 
-#### `README.md` (10 Stellen, 1496 Wörter)
+#### `README.md` (10 Stellen, 1924 Wörter)
 
-**`README.md:1–15`** · Kat. 1 · 114 Wörter · Abschnitt: TrainAway 🏋️
+**`README.md:1–18`** · Kat. 1 · 137 Wörter · Abschnitt: TrainAway 🏋️
 
-- Markierung: AI-typisch (Emoji im Titel); redundant mit `docs/about_and_model.md` (Problem), `app.py`-Docstring, `views/0_Home.py`-Docstring, `docs/proposal.md` §1
+- Markierung: AI-typisch (Emoji im Titel)
 
 ````text
 # TrainAway 🏋️
@@ -126,27 +123,13 @@ in different formats. TrainAway answers two questions:
    (cost optimiser + ranking)
 2. **Is this gym's price fair for what it offers?** (our own machine-learning "fair price" model)
 
+A gym owner can use the fair-price view the other way round: to see whether their price is in line
+with comparable gyms.
+
 ---
 ````
 
-**`README.md:17–26`** · Kat. 1 · 101 Wörter · Abschnitt: Proposal and what changed since
-
-- Markierung: –
-
-````text
-## Proposal and what changed since
-
-The original proposal (4 Dec 2026) is in [`docs/proposal.md`](docs/proposal.md). What changed:
-- **Scope:** 10 cities instead of 2–3 (248 gyms; 165 publish a price, 163 of them a monthly or annual price).
-- **Model:** the proposal's "number of facilities" feature was replaced by the individual facility
-  flags (it is their sum), and each flag now has three states (yes / no / unknown).
-- **Evaluation:** grouped cross-validation by brand was added as the main test, because chains
-  charge the same price everywhere.
-- **Not built:** climbing as a facility (too few gyms publish it) and user ratings (only prices
-  can be submitted).
-````
-
-**`README.md:28–48`** · Kat. 1 · 134 Wörter · Abschnitt: Run it
+**`README.md:20–40`** · Kat. 1 · 134 Wörter · Abschnitt: Run it
 
 - Markierung: –
 
@@ -174,7 +157,7 @@ keys are needed. Note: on Streamlit Cloud the SQLite file is reset when the app 
 user-submitted prices are not permanent there (fine for a demo).
 ````
 
-**`README.md:50–81`** · Kat. 1 · 218 Wörter · Abschnitt: How the app is organised
+**`README.md:42–73`** · Kat. 1 · 220 Wörter · Abschnitt: How the app is organised
 
 - Markierung: –
 
@@ -208,32 +191,39 @@ utils/
   charts.py             all Plotly figures
   ui.py                 page setup, caching, small display helpers
 tests/test_core.py      automated tests
-docs/                   proposal, project and model background, video brief and script, contribution matrix
-                        and GenAI declaration, screenshots
+static/                 background photo (licence in static/README.md)
+docs/                   app screenshots; video_brief.md and video_script.md are team notes for the video
 ```
 ````
 
-**`README.md:83–93`** · Kat. 1 · 159 Wörter · Abschnitt: Data sources
+**`README.md:75–92`** · Kat. 1 · 272 Wörter · Abschnitt: Data sources
 
-- Markierung: redundant mit `docs/about_and_model.md` (Data and APIs); "collected with AI assistance" steht in derselben Tabellenzelle zweimal
+- Markierung: –
 
 ````text
 ## Data sources
 
 | Source | Used for | Notes |
 |---|---|---|
-| Gym websites and chain studio lists (collected with AI assistance, sample spot-checked against source URLs, 4 and 6 Dec 2026) | Prices (day pass, 10-entry, 1 month, 12-month contract, annual, sign-up fee), facilities | 165 of 248 gyms publish a price, 163 of them a monthly or annual price (2 publish only a day pass). Source URL per row. **Collected with AI assistance** (see below). Facilities: 1 = gym says yes, 0 = not in the gym's own list, blank = unknown. |
-| [OpenStreetMap](https://www.openstreetmap.org) via [Overpass API](https://wiki.openstreetmap.org/wiki/Overpass_API) | Gym list (`leisure=fitness_centre`), coordinates, opening hours; extra gyms on the map | Free, no key. © OpenStreetMap contributors (ODbL). |
+| Gym websites (collected with AI assistance, sample spot-checked against source URLs, 4 and 6 Dec 2026) | Prices (day pass, 10-entry, 1 month, 12-month contract, annual, sign-up fee), facilities | 165 of 248 gyms publish a price, 163 of them a monthly or annual price (2 publish only a day pass). Source URL per row. Facilities: 1 = gym says yes, 0 = not in the gym's own list, blank = unknown. |
+| [OpenStreetMap](https://www.openstreetmap.org) via [Overpass API](https://wiki.openstreetmap.org/wiki/Overpass_API) | Gym list (`leisure=fitness_centre`), coordinates, opening hours; extra gyms on the map | Gym list pulled once and cleaned (yoga, pilates, physio, dojo removed); live query on the Find page, cached 7 days. Free, no key. © OpenStreetMap contributors (ODbL). |
+| Chains' own studio lists | Gyms missing in OSM (Activ Fitness, PureGym, update, EVO, NonStop, Fitnesspark, Let's Go) | Studios that were not open yet are left out. |
+| Nominatim (OSM geocoder) | Coordinates for chain studios that are not in OSM | Looked up once from the street address. |
 | [transport.opendata.ch](https://transport.opendata.ch/docs.html) | Place search, public-transport travel times | Free, no key. Tested live on 4 Dec 2026. |
 | SQLite | Gyms, user-submitted prices, API cache | `data/db.py` |
 
 **If an API is down** the app keeps working: answers are cached in SQLite, travel times fall back
 to an estimate from distance, and the gym map simply shows no extra OSM gyms.
+
+**Known gaps:** 83 gyms publish no price; Lugano (6 gyms in total) and Lucerne (12) are thin because
+few gyms there publish prices online; Kieser only publishes a recommended price; chain gyms mostly
+charge the same price everywhere, except Activ Fitness (3 price categories) and PureGym (price per
+gym). Only gyms inside each city's own municipality are listed.
 ````
 
-**`README.md:95–104`** · Kat. 1 · 135 Wörter · Abschnitt: How the cost for a stay is calculated
+**`README.md:94–103`** · Kat. 1 · 135 Wörter · Abschnitt: How the cost for a stay is calculated
 
-- Markierung: redundant mit `utils/cost_optimizer.py` (Docstring `access_options`) und `docs/about_and_model.md` ("How the cost is calculated")
+- Markierung: redundant mit `utils/cost_optimizer.py` (Docstring `access_options`; Code-Kommentar, bleibt)
 
 ````text
 ## How the cost for a stay is calculated
@@ -248,9 +238,9 @@ submitted through *Add a price* is used only for a gym that publishes no price, 
 "user-submitted", and never replaces a price from the gym's website.
 ````
 
-**`README.md:106–134`** · Kat. 1 · 336 Wörter · Abschnitt: The machine-learning model (fair price)
+**`README.md:105–149`** · Kat. 1 · 484 Wörter · Abschnitt: The machine-learning model (fair price)
 
-- Markierung: lang; redundant mit `docs/about_and_model.md` (Fair-price model, How we test it, Honest reading; Tabelle identisch); AI-typisch ("Honest reading")
+- Markierung: (enthält jetzt die Inhalte aus dem gelöschten `docs/about_and_model.md`)
 
 ````text
 ## The machine-learning model (fair price)
@@ -260,11 +250,14 @@ submitted through *Add a price* is used only for a gym that publishes no price, 
 - **Features:** distance to main station, other gyms within 1 km, opening hours per week, chain,
   free weights, machines, classes, sauna, 24/7, CrossFit, premium/women-only, city.
 - **Data:** 157 gyms with open gym access and a known price, 32 brands, 10 cities (studios and
-  martial-arts schools excluded because they sell sessions). Lugano (2 gyms in the training data) and Lucerne (6) are thin.
+  martial-arts schools excluded because they sell sessions). Prices range from 39 to 186 CHF/month
+  (mean 74). Lugano (2 gyms in the training data) and Lucerne (6) are thin.
 - **Facility data:** each flag is 1 (the gym says it has it), 0 (the gym's own facility list does not
   include it) or blank (unknown). The model treats unknown as 0; the app keeps the difference and
   shows ✓ / ✗ / ? accordingly.
-- **Models:** city-average baseline, Ridge regression, Random Forest (scikit-learn pipelines).
+- **Models:** city-average baseline (a model is only useful if it beats it), Ridge regression,
+  Random Forest. Both models run in scikit-learn pipelines, so imputation and scaling are learned on
+  the training folds only (no leakage).
 - **Validation:** GroupKFold by brand (a chain is never in train and test at the same time, because
   chains charge the same price everywhere); random 5-fold KFold reported for comparison.
 
@@ -274,24 +267,37 @@ submitted through *Add a price* is used only for a gym that publishes no price, 
 | **Ridge regression** (used) | **20.3** | −0.18 | 14.6 | 0.24 |
 | Random Forest | 21.6 | −0.32 | 11.1 | 0.42 |
 
-**Honest reading:** on brands it has never seen, Ridge is only about 3 % better than the city-average
-baseline. On a random split the models look much better (Random Forest 43 % better) because they
-partly learn each chain's price from its other locations. On the first, 3-city dataset (71 gyms)
-Ridge was 13 % better than the baseline; most gyms from the seven added cities are studios of
-chains already in the data, so they add little new information about unseen brands and the honest gap shrank. The biggest remaining limitation is
-facility data: for about 60 % of gyms sauna and pool are still unknown. The value badge uses each
-gym's out-of-fold prediction, so a gym is never judged by a model that saw its own brand. All
-numbers are computed from the real data; `docs/about_and_model.md` explains them; retrain with `python -m ml.price_model`.
+**How to read the results**
+- **Used in the app:** Ridge regression (lowest error on unseen brands). On brands it has never seen
+  it is off by about 20 CHF/month vs 21 for the baseline, only about **3 %** better. Pricing a new
+  brand from its features alone is hard with 32 brands; the negative R² shows that a few unusual
+  brands dominate the errors (Indigo 154, Kieser 125, discountfit 39 CHF/month).
+- **Random split:** the models look much better (Random Forest 43 % better than the baseline)
+  because they partly learn each chain's price from its other locations. That is why the split by
+  brand is the main test.
+- **Without the chain feature** the unseen-brand error rises (Ridge 20.5, Random Forest 20.9).
+- **Coefficients, read with care:** "free weights" gets −31 CHF mainly because Kieser, an expensive
+  machine-only chain, lists no free weights; "chain" −15 CHF; "24/7" −8 CHF. Most important Random
+  Forest features: free weights (0.40), opening hours (0.12), chain (0.10), 24/7 (0.09),
+  distance (0.08).
+- **Limits:** for about 60 % of gyms sauna and pool are unknown; independents often list no
+  facilities, so some small gyms look more basic than they are. Gyms we know too little about (no
+  price and no facility information) are not rated.
+- The value badge uses each gym's **out-of-fold** prediction, so a gym is never judged by a model
+  that saw its own brand. It is a hint, not a verdict.
+
+All numbers come from `ml/metrics.json`, computed by the code from the real data. Retrain and print
+fresh numbers with `python -m ml.price_model`.
 ````
 
-**`README.md:136–143`** · Kat. 1 · 95 Wörter · Abschnitt: Interface
+**`README.md:151–158`** · Kat. 1 · 90 Wörter · Abschnitt: Interface
 
-- Markierung: AI-typisch (Design-Beschreibung "Light, calm theme"); redundant mit `docs/contributions_and_ai.md` Punkt 4 und `static/README.md` (Foto-Credit doppelt)
+- Markierung: AI-typisch (Design-Beschreibung "Light, calm theme"); redundant mit `static/README.md` (Foto-Credit)
 
 ````text
 ## Interface
 
-Light, calm theme (reworked on 8 Dec 2026): a menu bar with rounded menu items at the top, a white
+Light, calm theme: a menu bar with rounded menu items at the top, a white
 header card on every page, small stat tiles, one dark blue accent colour and Inter as the only font.
 A personal note on the home page, clickable city chart, stay-length presets, a "quick answer" card,
 sortable results as cards in a 3-column grid with facility chips, and a cost-vs-stay-length curve on
@@ -299,444 +305,71 @@ each gym page. Map basemap: CARTO Positron. Background photo: "Modern gym with t
 Aalo Lens on [Unsplash](https://unsplash.com/photos/uYnHRrm63uo) (Unsplash License).
 ````
 
-**`README.md:145–154`** · Kat. 1 · 91 Wörter · Abschnitt: Contributions and use of generative AI
+**`README.md:160–174`** · Kat. 1 · 146 Wörter · Abschnitt: Contribution matrix
 
-- Markierung: redundant mit `docs/contributions_and_ai.md` und `docs/about_and_model.md` (GenAI declaration)
-
-````text
-## Contributions and use of generative AI
-
-Every source file (except the empty `__init__.py` package files) cites the AI assistance in a comment at the top, following the brief's rule that AI-generated
-code must be cited in the source code.
-
-See `docs/contributions_and_ai.md` for the contribution
-matrix and the full GenAI declaration. In short:
-- **Claude (Anthropic)** helped draft the code; every file header says so.
-- **The price dataset was collected with AI assistance:** Claude browsed the gyms' websites,
-  OpenStreetMap and local.ch and recorded each price with its source URL. No price was invented.
-````
-
-**`README.md:156–167`** · Kat. 1 · 113 Wörter · Abschnitt: Requirement checklist (course brief)
-
-- Markierung: redundant? (Req. 7 verweist auf zwei verschiedene Contribution-Matrizen)
+- Markierung: veraltet/offen (Platzhalter "[Name]" noch nicht ausgefüllt)
 
 ````text
-## Requirement checklist (course brief)
-
-| # | Requirement | Where |
-|---|---|---|
-| 1 | Clear problem | Home page, `docs/about_and_model.md`, this README |
-| 2 | API and/or database | `data/transport_api.py`, `data/osm_api.py`, `data/db.py` (SQLite, incl. user submissions) |
-| 3 | Visualisations | Map coloured by value; cost-per-option bar chart; real vs fair scatter; feature importance; Ridge coefficients; model vs baseline chart; compare chart |
-| 4 | User interaction | Find inputs (location, stay, sessions, facilities, budget, travel time), live travel button, compare, add-a-price form (used in the ranking at once), retrain button on the Add a price page |
-| 5 | Own ML model | `ml/price_model.py`, metrics in `docs/about_and_model.md` |
-| 6 | Commented code | File headers (purpose, AI note, sources), docstrings, "why" comments |
-| 7 | Contributions | `docs/about_and_model.md`, `docs/contributions_and_ai.md` |
-| 8 | 4-minute video | Script and shot list in `docs/video_script.md` |
-````
-
-#### `docs/about_and_model.md` (9 Stellen, 1276 Wörter)
-
-**`docs/about_and_model.md:1–6`** · Kat. 1 · 59 Wörter · Abschnitt: TrainAway: about the project and the model
-
-- Markierung: –
-
-````text
-# TrainAway: about the project and the model
-
-This document holds the background that used to be on the app's "About & model" page: the
-problem, the data, the fair-price model with its honest metrics, and the contribution and
-GenAI declaration. Numbers are from the model trained on 6 Dec 2026 (`ml/metrics.json`).
-To retrain and print fresh numbers: `python -m ml.price_model`.
-````
-
-**`docs/about_and_model.md:8–15`** · Kat. 1 · 80 Wörter · Abschnitt: Problem
-
-- Markierung: redundant mit README-Intro, `docs/proposal.md` §1, `app.py`- und `views/0_Home.py`-Docstring
-
-````text
-## Problem
-
-People who stay in one of the ten biggest Swiss cities (Zürich, Geneva, Basel, Lausanne,
-Bern, Winterthur, Lucerne, St. Gallen, Lugano, Biel/Bienne) for a few days or weeks (exchange students, interns,
-business travellers, tourists) want to keep training. Gym prices are published in
-different formats on dozens of websites. Short-stay options are often hidden, so people
-either **overpay** (e.g. a 12-month contract for a 6-week stay) or choose a gym that
-**lacks what they need** or is far away.
-````
-
-**`docs/about_and_model.md:17–29`** · Kat. 1 · 119 Wörter · Abschnitt: The decisions TrainAway supports
-
-- Markierung: redundant mit README Z. 11–13 und README "How the cost for a stay is calculated"
-
-````text
-### The decisions TrainAway supports
-1. *Which gym and which access option gives me what I need at the lowest total cost for my stay?*
-   → cost optimiser + ranking (Find, Details, Compare pages)
-2. *Is this gym's price fair for what it offers?* → our own fair-price regression model
-   (value badge, real-vs-fair chart)
-
-**How the cost is calculated:** every published option is priced for the stay and the
-cheapest wins. A sign-up fee is added only to monthly-billed options (all published fees belong
-to monthly billing). A user-submitted price is used only for gyms that publish none, and is
-labelled "user-submitted".
-
-Secondary users: a gym owner can use the fair-price view to see whether their price is
-in line with comparable gyms.
-````
-
-**`docs/about_and_model.md:31–50`** · Kat. 1 · 292 Wörter · Abschnitt: Data and APIs
-
-- Markierung: lang; redundant mit README "Data sources"; veraltet/widersprüchlich? (Nominatim fehlt in der README-Quellentabelle)
-
-````text
-## Data and APIs
-
-- **Gyms:** 248 in ten cities. **With a published price:** 165, of which 163 publish a monthly or annual price (2 publish only a day pass).
-
-| Source | What we use it for | How |
-|---|---|---|
-| **OpenStreetMap / Overpass API** | List of gyms (`leisure=fitness_centre`) with coordinates and opening hours; extra gyms on the map | Gym list pulled once and cleaned (yoga, pilates, physio, dojo removed); live query on the Find page, cached 7 days |
-| **Chains' own studio lists** | Gyms missing in OSM (Activ Fitness, PureGym, update, EVO, NonStop, Fitnesspark, Let's Go) | Read from each chain's website; studios that are not open yet were left out |
-| **Gym websites** (collected with AI assistance, sample spot-checked against source URLs) | Day-pass, 10-entry, monthly, contract and annual prices; facilities | Zürich, Bern, St. Gallen on 4 Dec 2026; the other 7 cities and a facility re-check of every chain studio on 6 Dec 2026. **Source URL saved for every price** (`data/gyms_prices.csv`) |
-| **Nominatim (OSM geocoder)** | Coordinates for chain studios that are not in OSM | Looked up once from the street address |
-| **transport.opendata.ch API** | Place search and real public-transport travel times | Live on demand, cached in SQLite; estimate from distance if unreachable |
-| **SQLite database** (`trainaway.db`) | Tables `gyms`, `user_prices`, `api_cache`, `meta` | All SQL in `data/db.py` |
-
-**Facilities have three states:** ✓ the gym says it has it · ✗ the gym's own facility list is
-shown and it is *not* on it · ? the gym doesn't say. We never guess.
-
-**Known gaps:** 83 gyms publish no price; Lugano (6 gyms in total) and Lucerne (12) are thin because few
-gyms there publish prices online; Kieser only publishes a recommended price; chain gyms mostly
-charge the same price everywhere, except Activ Fitness (3 price categories) and PureGym (price
-per gym). Only gyms inside each city's own municipality are listed.
-````
-
-**`docs/about_and_model.md:52–61`** · Kat. 1 · 110 Wörter · Abschnitt: Fair-price model
-
-- Markierung: redundant mit README ML-Abschnitt
-
-````text
-## Fair-price model
-
-**Target (y):** a gym's real monthly price on a 12-month basis (annual price ÷ 12, or the
-12-month contract rate, or, as a last resort, the flexible monthly price).
-**Features (X):** distance to the main station, number of other gyms within 1 km, opening hours
-per week, chain vs. independent, free weights, machines, group classes, sauna, 24/7, CrossFit,
-premium/women-only, city. An unknown facility counts as 0 in the model; the app still shows it as unknown.
-**Data:** 157 gyms with open gym access and a known price, from 32 brands (studios and
-martial-arts schools excluded because they sell sessions). Prices range from 39 to 186 CHF/month
-(mean 74).
-````
-
-**`docs/about_and_model.md:63–75`** · Kat. 1 · 121 Wörter · Abschnitt: How we test it
-
-- Markierung: redundant mit README Z. 116–124 (Tabelle identisch) und `ml/price_model.py`-Docstring (Evaluation)
-
-````text
-### How we test it
-- **Baseline:** predict the average price of the gym's city. A model is only useful if it beats this.
-- **Ridge regression** and **Random Forest**, each in a scikit-learn pipeline so imputation and
-  scaling are learned on the training folds only (no leakage).
-- **Main test: GroupKFold by brand.** Chains charge the same price everywhere, so with a random
-  split the model could just "remember" the chain price. Each brand is kept entirely in training
-  or in test. A random 5-fold split is shown for comparison.
-
-| Model | MAE unseen brands (CHF/month) | R² unseen brands | MAE random split | R² random split |
-|---|---|---|---|---|
-| Baseline (city average) | 21.0 | −0.22 | 19.4 | −0.12 |
-| **Ridge regression** (used) | **20.3** | −0.18 | 14.6 | 0.24 |
-| Random Forest | 21.6 | −0.32 | 11.1 | 0.42 |
-````
-
-**`docs/about_and_model.md:77–96`** · Kat. 1 · 278 Wörter · Abschnitt: Honest reading
-
-- Markierung: lang; AI-typisch ("Honest reading")
-
-````text
-### Honest reading
-- **Used in the app:** Ridge regression (lowest error on unseen brands).
-- On unseen brands it is off by about 20 CHF/month vs 21 for the baseline: only about **3 %**
-  better. Pricing a new brand from its features alone is hard with 32 brands; the negative R²
-  shows a few unusual brands dominate the errors (Indigo 154, Kieser 125, discountfit 39 CHF/month).
-- **With 7 more cities (6 Dec 2026)** the model learns from 157 gyms instead of 71. The
-  random-split error dropped (about 12 → 11 CHF), but on unseen brands the gap to the baseline
-  shrank (it was 13 % on the 3-city data): most new gyms are studios of chains we already had.
-  More independent gyms would help more than more chain studios.
-- **Without the chain feature** the unseen-brand error rises (Ridge 20.5, Random Forest 20.9).
-- **Coefficients, read with care:** "free weights" gets −31 CHF mainly because the most expensive
-  chain, Kieser, is machine-only; "chain" −15 CHF; "24/7" −8 CHF. Most important Random Forest
-  features: free weights (0.40), opening hours (0.12), chain (0.10), 24/7 (0.09), distance (0.08).
-- **Design change we report:** a "number of facilities" count was dropped because it is the sum of
-  the facility flags (on the 3-city data, unseen-brand error went from about 21 to 19 CHF).
-- **Gyms we know too little about are not rated** (no price and no facility information).
-- **Facility data is better, not complete:** every chain studio was re-checked on 6 Dec 2026;
-  independents often list nothing, so some small gyms still look more basic than they are.
-- The value badge is therefore a **hint**, not a verdict: it uses each gym's *out-of-fold*
-  prediction, made without seeing that gym's brand.
-````
-
-**`docs/about_and_model.md:98–111`** · Kat. 1 · 100 Wörter · Abschnitt: Contributions and use of AI
-
-- Markierung: redundant mit `docs/contributions_and_ai.md` (zweite Matrix mit anderer Struktur); AI-typisch (✅-Emojis)
-
-````text
-## Contributions and use of AI
-### Contribution matrix
-See `docs/contributions_and_ai.md` for who did what. Code was written with help from an AI
-assistant (see below).
-
-| Task | Team | AI assistant (Claude) |
-|---|---|---|
-| Problem definition & proposal | ✅ lead | feedback on scope |
-| Data collection (prices, facilities) | ✅ checked samples, owns dataset | browsed gym websites, OSM, chain studio lists and local.ch |
-| Database & APIs (`data/`) | ✅ review, testing | draft code |
-| Cost optimiser & ranking (`utils/`) | ✅ design decisions, testing | draft code |
-| ML model (`ml/`) | ✅ choice of target, features, evaluation | draft code, explanations |
-| Streamlit pages (`views/`, `app.py`), light theme | ✅ design direction, testing | draft code and CSS |
-| Documentation & video | ✅ script, recording, voice-over | script draft |
-````
-
-**`docs/about_and_model.md:113–123`** · Kat. 1 · 117 Wörter · Abschnitt: Use of generative AI (declaration)
-
-- Markierung: redundant mit `docs/contributions_and_ai.md` (GenAI declaration) und README "Contributions and use of generative AI"
-
-````text
-### Use of generative AI (declaration)
-- **Tool:** Claude (Anthropic).
-- **Data collection:** the price dataset was collected **with AI assistance**: Claude
-  browsed the gyms' websites, OpenStreetMap and local.ch and recorded prices *with the source
-  URL for each row*. No price was estimated or invented.
-- **Code:** all files were drafted with AI assistance; each file says so in its header.
-- **What AI did not do:** decide the project, invent data or metrics. All metrics shown in
-  the app are computed from the real data.
-- **Reflection:** AI saved most time on boilerplate (Streamlit layout, Plotly charts) and on
-  collecting prices. It needed close supervision on the ML evaluation: a random split would
-  have looked much better than the honest grouped split.
-````
-
-#### `docs/contributions_and_ai.md` (2 Stellen, 537 Wörter)
-
-**`docs/contributions_and_ai.md:1–20`** · Kat. 1 · 178 Wörter · Abschnitt: Contribution matrix and GenAI declaration
-
-- Markierung: veraltet/offen (Platzhalter "[Name]" noch nicht ausgefüllt); redundant mit `docs/about_and_model.md` (Contribution matrix)
-
-````text
-# Contribution matrix and GenAI declaration
-
 ## Contribution matrix
-
-The matrix shows who did what, including the AI assistant. Replace [Name] with the team member(s)
-responsible for each area.
 
 | Area | Files | Team member(s) | Team work | Claude (AI assistant) |
 |---|---|---|---|---|
-| Problem, proposal, scope | `README.md`, `docs/proposal.md` | [Name] | Chose the idea and scope, final decisions | Feedback, proposal draft |
+| Problem, scope | `README.md` | [Name] | Chose the idea and scope, final decisions | Feedback, proposal draft |
 | Data collection | `data/gyms_prices.csv` | [Name] | Defined what to collect, spot-checked rows against source URLs | Browsed gym websites, OpenStreetMap and local.ch and recorded prices with source URLs |
 | Database | `data/db.py` | [Name] | Reviewed schema, tested | Draft code |
 | APIs | `data/transport_api.py`, `data/osm_api.py` | [Name] | Reviewed, tested fallback | Draft code, live API test |
 | Cost optimiser & ranking | `utils/cost_optimizer.py`, `utils/scoring.py` | [Name] | Decided rules (contract = full year, ranking weights) | Draft code |
-| ML model | `ml/features.py`, `ml/price_model.py` | [Name] | Decided target, features, grouped CV, honest reporting | Draft code, explanations |
-| Pages & charts | `app.py`, `views/`, `utils/charts.py`, `utils/ui.py` | [Name] | Design, testing, wording | Draft code; layout rework on 2026-12-08 (light theme) |
+| ML model | `ml/features.py`, `ml/price_model.py` | [Name] | Decided target, features, grouped CV, reporting | Draft code, explanations |
+| Pages & charts | `app.py`, `views/`, `utils/charts.py`, `utils/ui.py` | [Name] | Design, testing, wording | Draft code and CSS |
 | Tests | `tests/test_core.py` | [Name] | Reviewed and ran | Draft tests |
 | Video | `docs/video_script.md` | [Name] | Script edits, recording, voice-over | Script draft |
 
 *(Fill in the names and adjust the wording so it matches what each person actually did.)*
 ````
 
-**`docs/contributions_and_ai.md:22–51`** · Kat. 1 · 359 Wörter · Abschnitt: GenAI declaration
-
-- Markierung: lang (Punkt 4 Layout-Rework allein ~80 Wörter); redundant mit `docs/about_and_model.md` (Declaration) und README
-
-````text
-## GenAI declaration
-
-**Tool used:** Claude (Anthropic), via claude.ai, in December 2026.
-
-**What it was used for**
-1. **Data collection.** Claude browsed each gym's website (and OpenStreetMap and local.ch for the gym
-   list) and recorded prices, facilities and opening hours, saving the source URL and date for every
-   row. Rules given: no estimated or invented values, promo prices not used as the main price,
-   blanks for unknown values. A sample was spot-checked against the source URLs.
-2. **Code.** Claude drafted the code of every file. Each source file cites this in a comment at the top (the empty `__init__.py` package files excepted).
-3. **Documentation.** README, this file and the video script were drafted with Claude and edited by the team.
-4. **Layout rework (8 Dec 2026).** After review, Claude reworked the look of the app: light theme,
-   a menu bar with rounded menu items, a white header card on every page, stat tiles, result cards in a
-   3-column grid, one dark blue accent colour, Inter as the only font, light charts and map, and an
-   optional background photo (any picture placed in `static/`). Files:
-   `.streamlit/config.toml`, `utils/ui.py`, `utils/charts.py`, `utils/constants.py` (colours only) and
-   the layout code in `views/`. No change to data, calculations or the model. The AI notes of these
-   files say so as well.
-
-**What it was not used for:** choosing the project, inventing data, or inventing results. All model
-metrics are computed by the code from the real data and shown live in the app.
-
-**Reflection**
-- *Where AI helped most:* collecting prices and facility lists for ~250 gyms in ten cities from scattered websites (4 and 6 Dec 2026), and boilerplate (Streamlit
-  layout, Plotly charts, SQLite helpers).
-- *Where it needed supervision:* the evaluation. A random train/test split made the model look much
-  better (MAE 14.6 for Ridge, 11.1 for Random Forest) than the honest split by brand (Ridge MAE 20.3 vs baseline 21.0), because chains charge the same price
-  everywhere. We report the honest number as the main result.
-- *Risks we managed:* AI-collected data can contain mistakes, so every price keeps its source URL and
-  the app shows it; users can add corrections through the "Add a price" form.
-````
-
-#### `docs/proposal.md` (8 Stellen, 1267 Wörter)
-
-**`docs/proposal.md:1–5`** · Kat. 1 · 28 Wörter · Abschnitt: Main Proposal: TrainAway, a gym finder for travellers in Switzerland
-
-- Markierung: veraltet (historisches Dokument vom 4 Dec, Abweichungen in README "what changed" erklärt)
-
-````text
-# Main Proposal: TrainAway, a gym finder for travellers in Switzerland
-
-*Draft, 4 Dec 2026. Followed by a mapping to the 8 graded requirements and a proposed app structure.*
-
----
-````
-
-**`docs/proposal.md:7–10`** · Kat. 1 · 134 Wörter · Abschnitt: 1. What is the managerial / consumer problem being solved? Which decis
-
-- Markierung: redundant mit README-Intro und `docs/about_and_model.md` (Problem)
-
-````text
-## 1. What is the managerial / consumer problem being solved? Which decision is supported by analytics?
-
-- **Problem:** People staying in a Swiss city for a few days or weeks (students on exchange, interns, business travellers, tourists) want to keep training. Gym prices and access options vary a lot: day passes, 10-entry passes, 1-month memberships, or nothing at all for short stays. The information is scattered across dozens of websites, so people either overpay (buying a membership for 8 sessions) or pick a gym that lacks what they need, or is far from where they stay.
-- **Decision supported:** *Which gym, and which access option, gives me the equipment I need for the lowest total cost for my stay?* As a second, analytics-based question: *Is this gym's price fair for what it offers, compared with similar gyms?*
-````
-
-**`docs/proposal.md:12–21`** · Kat. 1 · 196 Wörter · Abschnitt: 2. What is the data used for this project?
-
-- Markierung: veraltet (2–3 Städte, ~100–150 Gyms, Ratings, "hand-collected"; historisch, bei den W-Fixes bewusst nicht geändert)
-
-````text
-## 2. What is the data used for this project?
-
-- **Data sources:**
-  - **OpenStreetMap via the Overpass API** (free, no key). Gives every gym tagged `leisure=fitness_centre` in Switzerland, with name, brand/chain, coordinates and often opening hours and website.
-  - **transport.opendata.ch** (free, no key). Gives public-transport travel time from where the user stays to each gym.
-  - **Our own hand-collected dataset** (CSV, loaded into SQLite). Prices and facilities for about 100–150 gyms in 2–3 cities, taken from gym websites, with the source URL and date saved for every row.
-  - **SQLite database** that stores gyms, prices, facilities and user-submitted ratings and prices.
-- **Key data points:** day-pass, 10-entry, 1-month and annual prices; facilities (free weights, machines, classes, pool, sauna, climbing, 24/7 access); opening hours; chain vs. independent; coordinates; distance to the nearest train station; number of competing gyms within 1 km (computed from OSM); travel time from the user's location.
-
-> **Honest note on effort:** no API provides gym prices or equipment, so the price table must be built by hand. With 5 members collecting about 25–30 gyms each, expect roughly 2–3 hours per person. That is realistic before 10 Dec only if collection starts right away and the scope stays at 2–3 cities.
-````
-
-**`docs/proposal.md:23–48`** · Kat. 1 · 405 Wörter · Abschnitt: 3. What is the modelling approach for solving the problem?
-
-- Markierung: lang; veraltet ("number of facilities"-Feature, "About page", Fitpass; historisch)
-
-````text
-## 3. What is the modelling approach for solving the problem?
-
-**ML part: a "fair price" model (supervised regression with real labels)**
-
-- **Target (y):** the gym's **monthly membership price** in CHF. This is a real, published number, so the labels are not invented by our own rules. The day-pass price could be used as a second target where enough gyms publish one.
-- **Features (X):**
-  - Facilities: number of facilities, and flags for pool, sauna, classes, climbing, 24/7 access.
-  - Opening hours per week (from OSM or the gym's website).
-  - Chain vs. independent, and premium vs. budget chain.
-  - City; distance to the city centre; distance to the nearest station.
-  - Competition: number of other gyms within 1 km (from OSM).
-- **Models:**
-  - **Baseline:** predict the average price of the city. Every model must beat it.
-  - **Linear regression (Ridge) with cross-validation:** simple, and its coefficients are easy to explain, e.g. "a pool adds about X CHF per month".
-  - **Random Forest regressor:** captures interactions such as "pool plus city centre", and shows feature importances.
-- **Evaluation:** 5-fold cross-validation because the dataset is small. We report MAE in CHF for the baseline vs. Ridge vs. Random Forest, and show the results on the About page.
-- **How the model is used in the app:** for each gym, compare the **real price with the predicted fair price**. A gym that is much cheaper than predicted gets a "good value" badge, and the gap feeds into the ranking. The app can also estimate the price of gyms whose price we couldn't find, clearly marked as an estimate.
-- **Risk to address in the Q&A:** some chains charge the same price everywhere, so the model may mostly learn the brand. Mitigations: include independent gyms on purpose, report the result with and without the "chain" feature, and discuss it honestly.
-
-**Non-ML part: the cost optimiser (a calculation, not ML)**
-
-- For the user's stay length and number of planned sessions, compute the total cost of each option (day passes × sessions, 10-entry passes, 1-month membership, Fitpass-type multi-gym passes if included) and pick the cheapest.
-
-**Optional extra (only if time allows):** K-means clustering of gyms by facilities and price into types such as "budget box", "full-service club" and "specialist", shown as labels on the map. This is not the main ML component, because it has no target to evaluate against.
-
-**Ideas considered and rejected:** predicting how crowded a gym is (no free data with real labels) and using Google ratings (no free API).
-````
-
-**`docs/proposal.md:50–55`** · Kat. 1 · 110 Wörter · Abschnitt: 4. How will the app improve decision-making?
+**`README.md:176–191`** · Kat. 1 · 178 Wörter · Abschnitt: Use of AI
 
 - Markierung: –
 
 ````text
-## 4. How will the app improve decision-making?
+## Use of AI
 
-- **Impact:** in one screen the user enters where they stay, how long, how many sessions and what they need. They get a ranked list and a map of gyms with the **total price for their stay**, the **cheapest access option**, the **travel time**, and a **value-for-money score** from our model.
-- **Benefits:** avoids overpaying on the wrong pass, saves research time, and makes prices comparable across gyms that publish them in different ways. The fair-price model also shows which gyms are over- or under-priced for what they offer, which is useful for consumers and, in the other direction, for a gym owner setting prices.
-
----
+- **Tool:** Claude (Anthropic), via claude.ai, December 2026.
+- **Data:** Claude browsed each gym's website (and OpenStreetMap and local.ch for the gym list) and
+  recorded prices, facilities and opening hours with the source URL and date for every row. Rules:
+  no estimated or invented values, promo prices not used as the main price, blanks for unknown
+  values. A sample was spot-checked against the source URLs; the app shows every price's source,
+  and users can add missing prices.
+- **Code and documentation:** drafted with Claude, reviewed, tested and edited by the team. Each
+  source file (except the empty `__init__.py` files) says so in a comment at the top.
+- **Not used for:** choosing the project, inventing data or results. All model metrics are computed
+  by the code from the real data.
+- **Reflection:** AI saved most time on collecting prices and on boilerplate (Streamlit layout,
+  Plotly charts, SQLite helpers). It needed close supervision on the model evaluation: a random
+  split made the model look much better (MAE 14.6 for Ridge) than the split by brand (20.3 vs 21.0
+  for the baseline).
 ````
 
-**`docs/proposal.md:57–68`** · Kat. 1 · 200 Wörter · Abschnitt: Mapping to the 8 graded requirements
+**`README.md:193–204`** · Kat. 1 · 128 Wörter · Abschnitt: Requirement checklist (course brief)
 
-- Markierung: veraltet (About-Seite, Owner pro Modul; historisch); redundant mit README Requirement checklist
+- Markierung: –
 
 ````text
-## Mapping to the 8 graded requirements
+## Requirement checklist (course brief)
 
-| # | Requirement | How TrainAway meets it |
+| # | Requirement | Where |
 |---|---|---|
-| 1 | Clear problem | Section 1 is stated on the landing page and in the video's first 30 seconds |
-| 2 | API and/or database | Overpass (OSM) and transport.opendata.ch APIs, plus a SQLite database of gyms, prices and facilities, and user submissions |
-| 3 | Visualisation | Map of gyms coloured by value score; bar chart of total cost per access option; "real vs. fair price" scatter plot; feature-importance chart; model vs. baseline error chart |
-| 4 | User interaction | Inputs for location, stay length, sessions, required facilities and budget; compare 2–3 gyms; a form to **add a gym price you found** (adds data to the database) |
-| 5 | Own ML model | Fair-price regression: Ridge and Random Forest vs. a city-average baseline, with cross-validation, real labels, and metrics shown in the app |
-| 6 | Comments | A file header (purpose, owner, AI note), docstrings, "why" comments, inline source citations |
-| 7 | Contributions | An owner per module and a contribution matrix on the About page and in the video, plus a slide reflecting on GenAI use |
-| 8 | 4-minute video | Problem (30 s), demo of one traveller's journey (2 min), model vs. baseline (40 s), team and AI use (30 s). Own voice-over |
+| 1 | Clear problem | Home page, this README |
+| 2 | API and/or database | `data/transport_api.py`, `data/osm_api.py`, `data/db.py` (SQLite, incl. user submissions) |
+| 3 | Visualisations | Map coloured by value; cost-per-option bar chart; real vs fair scatter; feature importance; Ridge coefficients; model vs baseline chart; compare chart |
+| 4 | User interaction | Find inputs (location, stay, sessions, facilities, budget, travel time), live travel button, compare, add-a-price form (used in the ranking at once), retrain button on the Add a price page |
+| 5 | Own ML model | `ml/price_model.py`, metrics and reading in this README |
+| 6 | Commented code | File headers (purpose, AI note, sources), docstrings, "why" comments |
+| 7 | Contributions | Contribution matrix and use of AI in this README, shown in the video |
+| 8 | 4-minute video | Uploaded separately; script and shot list in `docs/video_script.md` |
 ````
 
-**`docs/proposal.md:70–95`** · Kat. 1 · 112 Wörter · Abschnitt: App structure
-
-- Markierung: veraltet (`pages/`, `4_About.py`; historisch)
-
-````text
-## App structure
-
-```
-trainaway/
-├── app.py                     # landing page: problem + "find my gym"
-├── README.md                  # how to run, data sources, team, AI use
-├── requirements.txt
-├── data/
-│   ├── db.py                  # all SQL: gyms, prices, facilities, user_submissions
-│   ├── osm_api.py             # Overpass: gym locations, brand, opening hours
-│   ├── transport_api.py       # transport.opendata.ch: travel times
-│   └── gyms_prices.csv        # hand-collected prices + facilities (source URL + date per row)
-├── ml/
-│   ├── price_model.py         # features, CV, baseline vs Ridge vs RF, save, predict
-│   ├── model.pkl
-│   └── metrics.json
-├── pages/
-│   ├── 1_Find_Gym.py          # inputs -> ranked list + map
-│   ├── 2_Gym_Detail.py        # access-option costs, real vs fair price, facilities
-│   ├── 3_Compare.py           # 2-3 gyms side by side
-│   └── 4_About.py             # problem, sources, model metrics, contribution matrix
-└── utils/
-    ├── constants.py           # facility list, ranking weights, defaults
-    ├── cost_optimizer.py      # cheapest access option for a stay (pure functions)
-    └── scoring.py             # combines value score, travel time, facility match
-```
-````
-
-**`docs/proposal.md:97–104`** · Kat. 1 · 82 Wörter · Abschnitt: Suggested next steps
-
-- Markierung: veraltet (erledigt); AI-typisch (Chat-Artefakt "(I can draft it)")
-
-````text
-## Suggested next steps
-
-1. Pick 2–3 cities and agree on one CSV template for collecting gym data (I can draft it).
-2. Split gyms between team members and collect prices from websites, saving the URL and date for each.
-3. Pull OSM gyms for those cities and join them with the collected prices.
-4. Train the baseline and both models first, then build the pages around them.
-
-**Sources (to verify with one live test call each):** [Overpass / OSM fitness-centre tag](https://wiki.openstreetmap.org/wiki/Tag:leisure%3Dfitness_centre), [transport.opendata.ch docs](https://transport.opendata.ch/docs.html).
-````
-
-#### `docs/video_brief.md` (8 Stellen, 1296 Wörter)
+#### `docs/video_brief.md` (9 Stellen, 1569 Wörter)
 
 **`docs/video_brief.md:1–3`** · Kat. 1 · 30 Wörter · Abschnitt: TrainAway: brief for the video and the Q&A
 
@@ -794,7 +427,7 @@ Something to share with the team. Who does which part is up to you: replace [Mem
 | 2:00–2:20 | [Member C] | Click **Details** on one gym. Show the cost chart and the source link. | All options for this stay in one chart, plus where each price comes from. |
 | 2:20–2:30 | [Member C] | (Optional, cut if over time.) Click **Compare** on two gyms. | Two gyms side by side. |
 | 2:30–3:15 | [Member D] | On the Details page: **How fair is this price?** Then **Add a price**: submit one example price, scroll to **What TrainAway knows right now** and click **Retrain model**. | The model, see "Key numbers" below. Users can add prices because no API publishes them. A new price is validated, stored, used right away for gyms without a price, and the model can be retrained on it. |
-| 3:15–3:45 | [Member E] | Slide or screen with the **contribution matrix** (`docs/contributions_and_ai.md`), then the **list of aids** slide. | Who did what. AI (Claude) was used as an aid: it helped collect the prices and drafted code, which is cited in every file. Reflection: it saved the most time on boilerplate and data collection, and needed the most checking on the model evaluation. |
+| 3:15–3:45 | [Member E] | Slide or screen with the **contribution matrix** (README), then the **list of aids** slide. | Who did what. AI (Claude) was used as an aid: it helped collect the prices and drafted code, which is cited in every file. Reflection: it saved the most time on boilerplate and data collection, and needed the most checking on the model evaluation. |
 | 3:45–3:55 | [Member A] | **Home** | Close: "TrainAway: keep training while you travel, without overpaying." |
 
 The longer voice-over text is in `docs/video_script.md`.
@@ -810,7 +443,7 @@ The longer voice-over text is in `docs/video_script.md`.
 - 248 gyms, 10 cities, 165 with a published price (163 with a monthly or annual price). The model learns from 157 gyms of 32 brands.
 - Three models: a city-average baseline, Ridge regression and a Random Forest.
 - **Test on brands the model has never seen** (GroupKFold by brand): Ridge has a mean absolute error (MAE) of **20.3 CHF/month vs 21.0** for the baseline, about **3 % better**. The fair price is a rough hint, about ±20 CHF/month.
-- On a normal random split, Ridge reaches MAE 14.6 and the Random Forest 11.1. That looks better, but it is not honest (see Q&A).
+- On a normal random split, Ridge reaches MAE 14.6 and the Random Forest 11.1. That looks better, but it overstates the accuracy (see Q&A).
 - Ridge coefficients: chains are about 15 CHF/month cheaper, 24/7 gyms about 8 CHF cheaper.
 ````
 
@@ -836,7 +469,7 @@ The longer voice-over text is in `docs/video_script.md`.
 Everyone should be able to answer these. Split them so each person owns two or three.
 
 **Why is the model only 3 % better than the baseline?**
-We test it on chains it has never seen, which is the hard and honest case. Prices depend a lot on brand strategy, which our features don't capture. We say so openly. The fair price is a hint, not a verdict.
+We test it on chains it has never seen, which is the hard and realistic case. Prices depend a lot on brand strategy, which our features don't capture. We say so openly. The fair price is a hint, not a verdict.
 
 **Why GroupKFold by brand instead of a random split?**
 A chain charges the same price in every branch. With a random split, other branches of the same chain sit in the training data, so the model just remembers the price. That's why the random split looks better (MAE 14.6 instead of 20.3).
@@ -860,22 +493,51 @@ More complete facility data (sauna and pool are unknown for about 60 % of gyms),
 Answer from the contribution matrix. Every member should be able to explain the part they own.
 ````
 
-**`docs/video_brief.md:81–86`** · Kat. 1 · 39 Wörter · Abschnitt: Before uploading
+**`docs/video_brief.md:81–99`** · Kat. 1 · 243 Wörter · Abschnitt: Notes for the reflection on the development process
+
+- Markierung: (neu: Entwicklungsprozess aus README/about_and_model hierher verschoben, nur für das Video)
+
+````text
+## Notes for the reflection on the development process
+
+Not in the README on purpose (the submission describes the final state); use these in the video.
+
+- **Scope grew:** the proposal (4 Dec) planned 2–3 cities and about 100–150 gyms collected by hand
+  by the team. We ended with 248 gyms in 10 cities, collected with AI assistance and spot-checked.
+- **Evaluation changed:** grouped cross-validation by brand was added as the main test once we saw
+  that chains charge the same price everywhere and a random split overstated the accuracy.
+- **Model gap shrank with more data:** on the first 3-city dataset (71 gyms) Ridge was 13 % better
+  than the baseline; with 7 more cities (157 gyms) only about 3 %. Most new gyms are studios of chains
+  we already had, so they add little about unseen brands. More independent gyms would help more.
+- **Feature design:** the planned "number of facilities" feature was dropped because it is the sum of
+  the facility flags (collinear). On the 3-city data, the unseen-brand error went from about 21 to
+  19 CHF. Each facility now has three states (yes / no / unknown).
+- **Facility data:** every chain studio was re-checked on 6 Dec; independents often list nothing.
+- **Not built:** climbing as a facility (too few gyms publish it) and user ratings (only prices can
+  be submitted).
+- **Layout:** after a review, the app was moved to a light theme with a top menu, header cards and
+  result cards (8 Dec), and redundant texts were cut.
+````
+
+**`docs/video_brief.md:101–109`** · Kat. 1 · 69 Wörter · Abschnitt: Before uploading
 
 - Markierung: –
 
 ````text
 ## Before uploading
 
-- Fill in the names in `docs/contributions_and_ai.md`.
+- Fill in the names in the contribution matrix in `README.md`.
+- The source-code zip needs the code, `data/`, `ml/`, `static/`, `.streamlit/`, `requirements.txt` and
+  `README.md`. These team notes (`docs/video_brief.md`, `docs/video_script.md`) and `docs/review/`
+  are not part of the submission.
 - Sign the declaration of authorship (one for the group).
 - Check the video length (≤ 4:00) and that every voice is a real one.
 - Upload the video, `TrainAway.zip` and the declaration to Canvas.
 ````
 
-#### `docs/video_script.md` (1 Stellen, 617 Wörter)
+#### `docs/video_script.md` (1 Stellen, 620 Wörter)
 
-**`docs/video_script.md:1–20`** · Kat. 1 · 617 Wörter · Abschnitt: Video script and shot list (max. 4:00)
+**`docs/video_script.md:1–20`** · Kat. 1 · 620 Wörter · Abschnitt: Video script and shot list (max. 4:00)
 
 - Markierung: lang (längste Einzelstelle im Repo); redundant mit `docs/video_brief.md` Shotlist
 
@@ -888,13 +550,13 @@ The voice-over must be your own voice. Times are targets; keep the total under 4
 | Time | Screen | Voice-over (say it in your own words) |
 |---|---|---|
 | **0:00–0:30** Problem | Home page | "Imagine you start an internship in Zürich for six weeks. You want to keep training, but every gym publishes prices differently: day passes, 10-entry cards, monthly passes, 12-month contracts. Most people either sign a year-long contract they don't need or spend an evening comparing websites. TrainAway answers two questions: which gym and which pass is cheapest for *my* stay, and is that gym's price actually fair for what it offers?" |
-| **0:30–0:50** Data | Find page + `docs/about_and_model.md` (Data) | "Our data: 248 gyms in Switzerland's ten largest cities from OpenStreetMap, with prices collected from each gym's own website (with AI help), every one with its source link. Everything is stored in a SQLite database. Live travel times come from the transport.opendata.ch API." |
+| **0:30–0:50** Data | Find page + README (Data sources) | "Our data: 248 gyms in Switzerland's ten largest cities from OpenStreetMap, with prices collected from each gym's own website (with AI help), every one with its source link. Everything is stored in a SQLite database. Live travel times come from the transport.opendata.ch API." |
 | **0:50–2:10** Demo | Find a gym | Set: Zürich, staying near ETH, 42 days, 3 sessions/week, must have *Free weights*, budget 300. "You tell the app where you stay, how long, how often you train and what you need." Show the ranked list: "For 18 sessions in six weeks it compares every option at every gym: here two monthly passes beat a 12-month contract by several hundred francs." Click **Get live public-transport times**: "These are now real public-transport times." Point at the map colours: "Green means cheaper than our model expects, red means more expensive." Click **Compare** on two gyms, then **Details** on one. |
 | | Gym details | "Here are all options for this stay in one chart, the real price next to the fair price from our model, and the source of every price." |
 | | Compare | "And two or three gyms side by side." |
 | | Add a price | "No API publishes gym prices, so users can add a price they found. It's validated and stored in the database. For a gym with no published price it counts in the ranking right away, marked as user-submitted, and the model can be retrained on it." Submit one example price. |
-| **2:10–3:20** ML model | Gym details → "How fair is this price?", then Add a price → "What TrainAway knows right now" (press Retrain) | "Our own model predicts a fair monthly price from location, competition, opening hours, facilities and whether the gym is a chain. We compare a city-average baseline, Ridge regression and a Random Forest." Show the results table: "Important: chains charge the same price everywhere, so a random split lets the model just memorise chain prices. We therefore test on brands the model has never seen. There, Ridge beats the baseline by only about 3 percent. On a random split the models look much better, but that's not honest." Show the coefficients: "Chains are about 15 francs a month cheaper, 24/7 gyms about 8. Our biggest limitation is incomplete facility data, which is the next thing we'd improve." |
-| **3:20–3:50** Team & AI | `docs/about_and_model.md` (Contributions) | Show the contribution matrix. "This is who did what in our team. We used Claude as an aid: it helped collect the prices from websites, every price with its source, and drafted code, which is cited in every source file. The AI was most useful for boilerplate and data collection; it needed the most supervision on the model evaluation." |
+| **2:10–3:20** ML model | Gym details → "How fair is this price?", then Add a price → "What TrainAway knows right now" (press Retrain) | "Our own model predicts a fair monthly price from location, competition, opening hours, facilities and whether the gym is a chain. We compare a city-average baseline, Ridge regression and a Random Forest." Show the results table: "Important: chains charge the same price everywhere, so a random split lets the model just memorise chain prices. We therefore test on brands the model has never seen. There, Ridge beats the baseline by only about 3 percent. On a random split the models look much better, but that overstates the accuracy." Show the coefficients: "Chains are about 15 francs a month cheaper, 24/7 gyms about 8. Our biggest limitation is incomplete facility data, which is the next thing we'd improve." |
+| **3:20–3:50** Team & AI | README (Contribution matrix) | Show the contribution matrix. "This is who did what in our team. We used Claude as an aid: it helped collect the prices from websites, every price with its source, and drafted code, which is cited in every source file. The AI was most useful for boilerplate and data collection; it needed the most supervision on the model evaluation." |
 | **3:50–4:00** Close | Home page | "TrainAway: keep training while you travel, without overpaying. Thank you." |
 
 **Tips:** do one dry run with a timer; cut the Compare step first if you are over time. Make sure
@@ -929,13 +591,13 @@ Current photo: "Modern gym with treadmills and large windows" by Aalo Lens on Un
 
 ### Gruppe: App/Views
 
-#### `app.py` (3 Stellen, 175 Wörter)
+#### `app.py` (3 Stellen, 101 Wörter)
 
 _1 kurze Kommentare (11 Wörter) nur gezählt; 5 kurze UI-Strings (10 Wörter) nur gezählt._
 
-**`app.py:1–18`** · Kat. 3 · 149 Wörter · Docstring Modul
+**`app.py:1–9`** · Kat. 3 · 75 Wörter · Docstring Modul
 
-- Markierung: lang (Problem-Absatz im Entry-Point); redundant mit `views/0_Home.py`-Docstring (Problem-Block fast wortgleich), README-Intro, about_and_model "Problem"
+- Markierung: –
 
 ````text
 """TrainAway: find the best-value gym for a short stay in a Swiss city.
@@ -945,20 +607,11 @@ Entry point of the Streamlit app. Run it with:   streamlit run app.py
 This file only defines the navigation (which pages exist, their titles and
 icons) and then runs the page the user selected. Each page is a file in
 views/ and contains only display code; the logic lives in data/, ml/ and
-utils/.
-
-Problem
-    Travellers, exchange students and interns staying a few days or weeks in
-    one of the ten biggest Swiss cities want to keep training. Prices are scattered
-    across dozens of websites in different formats (day pass, 10-entry card,
-    monthly, annual), so people overpay or pick a gym that lacks what they
-    need. TrainAway answers: "Which gym, and which access option, gives me
-    what I need at the lowest total cost for my stay?" and "Is this gym's
-    price fair for what it offers?"
+utils/. The problem and the approach are described in README.md.
 """
 ````
 
-**`app.py:20–22`** · Kat. 2 · 11 Wörter · Kopfkommentar (AI note / Sources)
+**`app.py:11–13`** · Kat. 2 · 11 Wörter · Kopfkommentar (AI note / Sources)
 
 - **Kursregel: bleibt erhalten, höchstens straffen nach Rücksprache.**
 - Markierung: abweichendes Format (kein "AI note:"-Präfix)
@@ -969,19 +622,19 @@ Problem
 # Built with Claude (Anthropic) AI assistance during development
 ````
 
-**`app.py:27–32`** · Kat. 5 · Seitentitel (kurz, nur gezählt)
+**`app.py:18–23`** · Kat. 5 · Seitentitel (kurz, nur gezählt)
 
 - Markierung: –
 
 ````text
-Z. 27: st.Page title: Home
-Z. 28: st.Page title: Find a gym
-Z. 29: st.Page title: Compare
-Z. 30: st.Page title: Add a price
-Z. 32: st.Page title: Gym details
+Z. 18: st.Page title: Home
+Z. 19: st.Page title: Find a gym
+Z. 20: st.Page title: Compare
+Z. 21: st.Page title: Add a price
+Z. 23: st.Page title: Gym details
 ````
 
-**`app.py:31`** · Kat. 4 · 15 Wörter · Kommentarblock
+**`app.py:22`** · Kat. 4 · 15 Wörter · Kommentarblock
 
 - Markierung: –
 
@@ -989,25 +642,16 @@ Z. 32: st.Page title: Gym details
 # hidden = not in the menu; you only reach it by clicking "Details" on a gym
 ````
 
-#### `views/0_Home.py` (16 Stellen, 594 Wörter)
+#### `views/0_Home.py` (16 Stellen, 487 Wörter)
 
 _6 kurze Kommentare (54 Wörter) nur gezählt; 9 kurze UI-Strings (27 Wörter) nur gezählt._
 
-**`views/0_Home.py:1–16`** · Kat. 3 · 138 Wörter · Docstring Modul
+**`views/0_Home.py:1–7`** · Kat. 3 · 55 Wörter · Docstring Modul
 
-- Markierung: lang; redundant mit `app.py`-Docstring (Problem-Absatz fast wortgleich)
+- Markierung: –
 
 ````text
 """Home page of TrainAway: a personal intro, a city picker and a 10-second estimate.
-
-Problem
-    Travellers, exchange students and interns staying a few days or weeks in
-    one of the ten biggest Swiss cities want to keep training. Prices are
-    scattered across dozens of websites in different formats (day pass,
-    10-entry card, monthly, annual), so people overpay or pick a gym that
-    lacks what they need. TrainAway answers: "Which gym, and which access
-    option, gives me what I need at the lowest total cost for my stay?" and
-    "Is this gym's price fair for what it offers?"
 
 Interactive parts on this page
     * city pills and a clickable price chart, both set the city for the trip
@@ -1016,10 +660,10 @@ Interactive parts on this page
 """
 ````
 
-**`views/0_Home.py:18–24`** · Kat. 2 · 45 Wörter · Kopfkommentar (AI note / Sources)
+**`views/0_Home.py:9–13`** · Kat. 2 · 21 Wörter · Kopfkommentar (AI note / Sources)
 
 - **Kursregel: bleibt erhalten, höchstens straffen nach Rücksprache.**
-- Markierung: Layout-Historie im Header ("header card instead of the hero block …")
+- Markierung: –
 
 ````text
 # AI note: code drafted with Claude (Anthropic, claude.ai)
@@ -1027,19 +671,17 @@ Interactive parts on this page
 # Sources:
 # Plotly selection events in Streamlit:
 # https://docs.streamlit.io/develop/api-reference/charts/st.plotly_chart
-# Layout reworked with Claude (Anthropic) on 2026-12-08: header card instead of
-# the hero block, section titles without labels, white cards with a number row.
 ````
 
-**`views/0_Home.py:37`** · Kat. 5 · Seitentitel (kurz, nur gezählt)
+**`views/0_Home.py:26`** · Kat. 5 · Seitentitel (kurz, nur gezählt)
 
 - Markierung: –
 
 ````text
-Z. 37: setup_page → Browser-Tab: Home · TrainAway
+Z. 26: setup_page → Browser-Tab: Home · TrainAway
 ````
 
-**`views/0_Home.py:44–47`** · Kat. 5 · 49 Wörter · UI: page_header()
+**`views/0_Home.py:33–36`** · Kat. 5 · 49 Wörter · UI: page_header()
 
 - Markierung: lang; AI-typisch (Slogan-Titel, Ich-Form "I'll work out", "actually fair")
 
@@ -1048,7 +690,7 @@ New city, same routine. Without overpaying for it.
 Tell me how long you're in town and how often you want to train. I'll work out which gym, and which pass, costs you the least, how far it is from where you sleep, and whether the price is actually fair.
 ````
 
-**`views/0_Home.py:50–60`** · Kat. 5 · 56 Wörter · UI: markdown()
+**`views/0_Home.py:39–49`** · Kat. 5 · 56 Wörter · UI: markdown()
 
 - Markierung: AI-typisch (Werbeton: "Gym websites love 12-month contracts", "the calculator we'd want to use ourselves"); redundant mit Header-Unterzeile und Expander "How TrainAway works"
 
@@ -1061,7 +703,7 @@ calculator we'd want to use ourselves.
 </div>
 ````
 
-**`views/0_Home.py:62–66`** · Kat. 5 · 23 Wörter · UI: stat_tiles()
+**`views/0_Home.py:51–55`** · Kat. 5 · 23 Wörter · UI: stat_tiles()
 
 - Markierung: lang (Tile-Label mit 9 Wörtern); redundant mit Expander "How TrainAway works" (AI-Erfassung, Spot-Check)
 
@@ -1071,7 +713,7 @@ with a monthly or annual price, collected with AI assistance and spot-checked
 prices added by users
 ````
 
-**`views/0_Home.py:81–82`** · Kat. 4 · 23 Wörter · Kommentarblock
+**`views/0_Home.py:70–71`** · Kat. 4 · 23 Wörter · Kommentarblock
 
 - Markierung: –
 
@@ -1080,7 +722,7 @@ prices added by users
 # number afterwards is not overwritten on the next rerun.
 ````
 
-**`views/0_Home.py:96–97`** · Kat. 4 · 19 Wörter · Kommentarblock
+**`views/0_Home.py:85–86`** · Kat. 4 · 19 Wörter · Kommentarblock
 
 - Markierung: –
 
@@ -1089,7 +731,7 @@ prices added by users
 # Same trip, but without budget / travel / facility filters: the plain cheapest price.
 ````
 
-**`views/0_Home.py:100`** · Kat. 5 · 7 Wörter · UI: section()
+**`views/0_Home.py:89`** · Kat. 5 · 7 Wörter · UI: section()
 
 - Markierung: –
 
@@ -1097,7 +739,7 @@ prices added by users
 The cheapest way to train in {city_label(trip.city)}
 ````
 
-**`views/0_Home.py:103`** · Kat. 5 · 10 Wörter · UI: write()
+**`views/0_Home.py:92`** · Kat. 5 · 10 Wörter · UI: write()
 
 - Markierung: –
 
@@ -1105,7 +747,7 @@ The cheapest way to train in {city_label(trip.city)}
 No gym with a published price in this city yet.
 ````
 
-**`views/0_Home.py:107–113`** · Kat. 5 · 20 Wörter · UI: markdown()
+**`views/0_Home.py:96–102`** · Kat. 5 · 20 Wörter · UI: markdown()
 
 - Markierung: –
 
@@ -1113,7 +755,7 @@ No gym with a published price in this city yet.
 For **{trip.stay_days} days** and **{trip.sessions} sessions**: **{cheapest['name']}** with *{cheapest['best_option'].lower()}*, **{chf(cheapest['total_cost_chf'])}** in total (about {chf(cheapest['total_cost_chf'] / max(trip.sessions, 1), 2)} per session). &nbsp;{badge_html(cheapest['value_label'])}
 ````
 
-**`views/0_Home.py:114`** · Kat. 5 · 10 Wörter · UI: caption()
+**`views/0_Home.py:103`** · Kat. 5 · 10 Wörter · UI: caption()
 
 - Markierung: –
 
@@ -1121,7 +763,7 @@ For **{trip.stay_days} days** and **{trip.sessions} sessions**: **{cheapest['nam
 Travel time, facilities and budget come on the next page.
 ````
 
-**`views/0_Home.py:116–117`** · Kat. 5 · 11 Wörter · UI: metric()
+**`views/0_Home.py:105–106`** · Kat. 5 · 11 Wörter · UI: metric()
 
 - Markierung: –
 
@@ -1130,7 +772,7 @@ A typical gym here would cost you
 you save {chf(median - cheapest['total_cost_chf'])}
 ````
 
-**`views/0_Home.py:120–121`** · Kat. 5 · 24 Wörter · UI: section()
+**`views/0_Home.py:109–110`** · Kat. 5 · 24 Wörter · UI: section()
 
 - Markierung: AI-typisch (zugespitzter Titel)
 
@@ -1139,7 +781,7 @@ Gyms in {city_label(trip.city)} cheaper than they should be
 Real monthly price clearly below the fair price our model predicts for a gym like it.
 ````
 
-**`views/0_Home.py:125`** · Kat. 5 · 13 Wörter · UI: caption()
+**`views/0_Home.py:114`** · Kat. 5 · 13 Wörter · UI: caption()
 
 - Markierung: –
 
@@ -1147,7 +789,7 @@ Real monthly price clearly below the fair price our model predicts for a gym lik
 No gym in this city is clearly below its fair price right now.
 ````
 
-**`views/0_Home.py:141–142`** · Kat. 5 · 16 Wörter · UI: section()
+**`views/0_Home.py:130–131`** · Kat. 5 · 16 Wörter · UI: section()
 
 - Markierung: –
 
@@ -1156,7 +798,7 @@ What a month of gym costs, city by city
 Click a city to switch to it.
 ````
 
-**`views/0_Home.py:154–168`** · Kat. 5 · 130 Wörter · UI: markdown()
+**`views/0_Home.py:143–157`** · Kat. 5 · 130 Wörter · UI: markdown()
 
 - Markierung: lang; redundant mit README "Data sources"/ML-Abschnitt und den Stat-Tiles darüber
 
@@ -1174,7 +816,7 @@ Click a city to switch to it.
   **Good value**; much more expensive → **Pricey**. How accurate it is: see the project documentation.
 ````
 
-#### `views/1_Find_a_Gym.py` (19 Stellen, 322 Wörter)
+#### `views/1_Find_a_Gym.py` (19 Stellen, 296 Wörter)
 
 _6 kurze Kommentare (54 Wörter) nur gezählt; 14 kurze UI-Strings (38 Wörter) nur gezählt._
 
@@ -1194,27 +836,25 @@ only collects inputs and displays results.
 """
 ````
 
-**`views/1_Find_a_Gym.py:11–14`** · Kat. 2 · 40 Wörter · Kopfkommentar (AI note / Sources)
+**`views/1_Find_a_Gym.py:11–12`** · Kat. 2 · 14 Wörter · Kopfkommentar (AI note / Sources)
 
 - **Kursregel: bleibt erhalten, höchstens straffen nach Rücksprache.**
-- Markierung: Layout-Historie im Header
+- Markierung: –
 
 ````text
 # AI note: code drafted with Claude (Anthropic, claude.ai)
 # from our project proposal and prompts.
-# Layout reworked with Claude (Anthropic) on 2026-12-08: header card, form in a
-# white card, result cards in a 3-column grid with a cost / travel / score row.
 ````
 
-**`views/1_Find_a_Gym.py:26`** · Kat. 5 · Seitentitel (kurz, nur gezählt)
+**`views/1_Find_a_Gym.py:24`** · Kat. 5 · Seitentitel (kurz, nur gezählt)
 
 - Markierung: –
 
 ````text
-Z. 26: setup_page → Browser-Tab: Find a gym · TrainAway
+Z. 24: setup_page → Browser-Tab: Find a gym · TrainAway
 ````
 
-**`views/1_Find_a_Gym.py:32–33`** · Kat. 5 · 18 Wörter · UI: page_header()
+**`views/1_Find_a_Gym.py:30–31`** · Kat. 5 · 18 Wörter · UI: page_header()
 
 - Markierung: AI-typisch (Ich-Form "I'll find")
 
@@ -1223,7 +863,7 @@ Where will you train?
 Tell me about your stay. I'll find the cheapest way to train near you.
 ````
 
-**`views/1_Find_a_Gym.py:53–54`** · Kat. 5 · 11 Wörter · UI: text_input()
+**`views/1_Find_a_Gym.py:51–52`** · Kat. 5 · 11 Wörter · UI: text_input()
 
 - Markierung: –
 
@@ -1232,7 +872,7 @@ Address, hotel area or stop
 e.g. Zürich Hardplatz or Bern Bärenplatz
 ````
 
-**`views/1_Find_a_Gym.py:63–64`** · Kat. 5 · 16 Wörter · UI: warning()
+**`views/1_Find_a_Gym.py:61–62`** · Kat. 5 · 16 Wörter · UI: warning()
 
 - Markierung: –
 
@@ -1240,7 +880,7 @@ e.g. Zürich Hardplatz or Bern Bärenplatz
 No match found, or the place search is unreachable right now. Use 'Pick a place' instead.
 ````
 
-**`views/1_Find_a_Gym.py:78–82`** · Kat. 5 · 23 Wörter · UI: trip_widget()
+**`views/1_Find_a_Gym.py:76–80`** · Kat. 5 · 23 Wörter · UI: trip_widget()
 
 - Markierung: –
 
@@ -1249,7 +889,7 @@ Must have
 Only gyms known to offer this. Where a gym doesn't say, we don't guess, so this can hide some good gyms.
 ````
 
-**`views/1_Find_a_Gym.py:85`** · Kat. 5 · 6 Wörter · UI: expander()
+**`views/1_Find_a_Gym.py:83`** · Kat. 5 · 6 Wörter · UI: expander()
 
 - Markierung: –
 
@@ -1257,7 +897,7 @@ Only gyms known to offer this. Where a gym doesn't say, we don't guess, so this 
 More filters: budget, travel time, estimates
 ````
 
-**`views/1_Find_a_Gym.py:87–88`** · Kat. 5 · 6 Wörter · UI: trip_widget()
+**`views/1_Find_a_Gym.py:85–86`** · Kat. 5 · 6 Wörter · UI: trip_widget()
 
 - Markierung: –
 
@@ -1265,7 +905,7 @@ More filters: budget, travel time, estimates
 Budget for the whole stay (CHF)
 ````
 
-**`views/1_Find_a_Gym.py:91–92`** · Kat. 5 · 7 Wörter · UI: trip_widget()
+**`views/1_Find_a_Gym.py:89–90`** · Kat. 5 · 7 Wörter · UI: trip_widget()
 
 - Markierung: –
 
@@ -1273,7 +913,7 @@ Budget for the whole stay (CHF)
 Include gyms without published prices (model estimate)
 ````
 
-**`views/1_Find_a_Gym.py:94`** · Kat. 5 · 7 Wörter · UI: caption()
+**`views/1_Find_a_Gym.py:92`** · Kat. 5 · 7 Wörter · UI: caption()
 
 - Markierung: –
 
@@ -1281,7 +921,7 @@ Include gyms without published prices (model estimate)
 {trip.sessions} sessions in {trip.stay_days} days, from {trip.place_name}.
 ````
 
-**`views/1_Find_a_Gym.py:111–112`** · Kat. 5 · 21 Wörter · UI: warning()
+**`views/1_Find_a_Gym.py:109–110`** · Kat. 5 · 21 Wörter · UI: warning()
 
 - Markierung: –
 
@@ -1289,7 +929,7 @@ Include gyms without published prices (model estimate)
 No gym matches all your filters. Try a higher budget, a longer travel time or fewer required facilities (under More filters).
 ````
 
-**`views/1_Find_a_Gym.py:118–120`** · Kat. 5 · 13 Wörter · UI: segmented_control()
+**`views/1_Find_a_Gym.py:116–118`** · Kat. 5 · 13 Wörter · UI: segmented_control()
 
 - Markierung: redundant mit Caption Z. 205–206 und `utils/constants.py` Z. 138–141
 
@@ -1298,7 +938,7 @@ Sort by
 Best match = 50 % cost, 30 % travel time, 20 % value for money.
 ````
 
-**`views/1_Find_a_Gym.py:163–164`** · Kat. 4 · 29 Wörter · Kommentarblock
+**`views/1_Find_a_Gym.py:161–162`** · Kat. 4 · 29 Wörter · Kommentarblock
 
 - Markierung: –
 
@@ -1307,7 +947,7 @@ Best match = 50 % cost, 30 % travel time, 20 % value for money.
 # only when the user asks (keeps the page fast and the API load small).
 ````
 
-**`views/1_Find_a_Gym.py:165–166`** · Kat. 5 · 8 Wörter · UI: button()
+**`views/1_Find_a_Gym.py:163–164`** · Kat. 5 · 8 Wörter · UI: button()
 
 - Markierung: –
 
@@ -1315,7 +955,7 @@ Best match = 50 % cost, 30 % travel time, 20 % value for money.
 Get live public-transport times for the top {LIVE_TRAVEL_TOP_N}
 ````
 
-**`views/1_Find_a_Gym.py:174`** · Kat. 5 · 11 Wörter · UI: warning()
+**`views/1_Find_a_Gym.py:172`** · Kat. 5 · 11 Wörter · UI: warning()
 
 - Markierung: –
 
@@ -1323,7 +963,7 @@ Get live public-transport times for the top {LIVE_TRAVEL_TOP_N}
 The timetable API did not answer. Showing estimated travel times instead.
 ````
 
-**`views/1_Find_a_Gym.py:180`** · Kat. 5 · 9 Wörter · UI: toggle()
+**`views/1_Find_a_Gym.py:178`** · Kat. 5 · 9 Wörter · UI: toggle()
 
 - Markierung: –
 
@@ -1331,7 +971,7 @@ The timetable API did not answer. Showing estimated travel times instead.
 Also show other gyms from OpenStreetMap (no price data)
 ````
 
-**`views/1_Find_a_Gym.py:187`** · Kat. 5 · 8 Wörter · UI: caption()
+**`views/1_Find_a_Gym.py:185`** · Kat. 5 · 8 Wörter · UI: caption()
 
 - Markierung: –
 
@@ -1339,7 +979,7 @@ Also show other gyms from OpenStreetMap (no price data)
 OpenStreetMap (Overpass API) is not reachable right now.
 ````
 
-**`views/1_Find_a_Gym.py:189`** · Kat. 5 · 6 Wörter · UI: caption()
+**`views/1_Find_a_Gym.py:187`** · Kat. 5 · 6 Wörter · UI: caption()
 
 - Markierung: –
 
@@ -1347,7 +987,7 @@ OpenStreetMap (Overpass API) is not reachable right now.
 {len(extra)} extra gyms from OpenStreetMap ({status}).
 ````
 
-**`views/1_Find_a_Gym.py:205–206`** · Kat. 5 · 14 Wörter · UI: caption()
+**`views/1_Find_a_Gym.py:203–204`** · Kat. 5 · 14 Wörter · UI: caption()
 
 - Markierung: redundant mit Sort-by-Tooltip Z. 118–120
 
@@ -1355,7 +995,7 @@ OpenStreetMap (Overpass API) is not reachable right now.
 Ranking score = 50 % cost, 30 % travel time, 20 % value for money (weights in utils/constants.py).
 ````
 
-#### `views/2_Gym_Details.py` (19 Stellen, 409 Wörter)
+#### `views/2_Gym_Details.py` (19 Stellen, 383 Wörter)
 
 _9 kurze Kommentare (84 Wörter) nur gezählt; 12 kurze UI-Strings (41 Wörter) nur gezählt._
 
@@ -1373,7 +1013,7 @@ source of the price, and prices submitted by other users.
 """
 ````
 
-**`views/2_Gym_Details.py:9–12`** · Kat. 2 · 29 Wörter · Kopfkommentar (AI note / Sources)
+**`views/2_Gym_Details.py:9–10`** · Kat. 2 · 14 Wörter · Kopfkommentar (AI note / Sources)
 
 - **Kursregel: bleibt erhalten, höchstens straffen nach Rücksprache.**
 - Markierung: –
@@ -1381,19 +1021,17 @@ source of the price, and prices submitted by other users.
 ````text
 # AI note: code drafted with Claude (Anthropic, claude.ai)
 # from our project proposal and prompts.
-# Layout reworked with Claude (Anthropic) on 2026-12-08: header card, section
-# titles without labels, light theme.
 ````
 
-**`views/2_Gym_Details.py:25`** · Kat. 5 · Seitentitel (kurz, nur gezählt)
+**`views/2_Gym_Details.py:23`** · Kat. 5 · Seitentitel (kurz, nur gezählt)
 
 - Markierung: –
 
 ````text
-Z. 25: setup_page → Browser-Tab: Gym details · TrainAway
+Z. 23: setup_page → Browser-Tab: Gym details · TrainAway
 ````
 
-**`views/2_Gym_Details.py:32`** · Kat. 5 · 14 Wörter · UI: page_header()
+**`views/2_Gym_Details.py:30`** · Kat. 5 · 14 Wörter · UI: page_header()
 
 - Markierung: –
 
@@ -1402,7 +1040,7 @@ Look closer
 Every access option for your stay, the fair price and the sources.
 ````
 
-**`views/2_Gym_Details.py:56`** · Kat. 5 · 6 Wörter · UI: section()
+**`views/2_Gym_Details.py:54`** · Kat. 5 · 6 Wörter · UI: section()
 
 - Markierung: –
 
@@ -1410,7 +1048,7 @@ Every access option for your stay, the fair price and the sources.
 What your stay would cost here
 ````
 
-**`views/2_Gym_Details.py:57–58`** · Kat. 4 · 24 Wörter · Kommentarblock
+**`views/2_Gym_Details.py:55–56`** · Kat. 4 · 24 Wörter · Kommentarblock
 
 - Markierung: –
 
@@ -1419,7 +1057,7 @@ What your stay would cost here
 # It writes to the shared trip, so the other pages follow.
 ````
 
-**`views/2_Gym_Details.py:59–60`** · Kat. 5 · 11 Wörter · UI: trip_widget()
+**`views/2_Gym_Details.py:57–58`** · Kat. 5 · 11 Wörter · UI: trip_widget()
 
 - Markierung: –
 
@@ -1428,7 +1066,7 @@ Days in town
 Drag to see when another pass becomes cheaper.
 ````
 
-**`views/2_Gym_Details.py:61–62`** · Kat. 5 · 9 Wörter · UI: caption()
+**`views/2_Gym_Details.py:59–60`** · Kat. 5 · 9 Wörter · UI: caption()
 
 - Markierung: –
 
@@ -1436,16 +1074,15 @@ Drag to see when another pass becomes cheaper.
 {trip.stay_days} days at {trip.sessions_per_week} sessions a week = {trip.sessions} sessions.
 ````
 
-**`views/2_Gym_Details.py:65–66`** · Kat. 4 · 26 Wörter · Kommentarblock
+**`views/2_Gym_Details.py:63`** · Kat. 4 · 16 Wörter · Kommentarblock
 
 - Markierung: –
 
 ````text
-# Answer first, then chart and table in full width (side by side the table
-# was cut off and the two blocks never had the same height).
+# Answer first, then chart and table in full width, so the table is not cut off.
 ````
 
-**`views/2_Gym_Details.py:68–69`** · Kat. 5 · 11 Wörter · UI: success()
+**`views/2_Gym_Details.py:65–66`** · Kat. 5 · 11 Wörter · UI: success()
 
 - Markierung: –
 
@@ -1454,7 +1091,7 @@ Drag to see when another pass becomes cheaper.
 {chf(best['total_chf'])} in total ({best['detail']}), i.e. {chf(best['per_session_chf'], 2)} per session.
 ````
 
-**`views/2_Gym_Details.py:85`** · Kat. 5 · 17 Wörter · UI: warning()
+**`views/2_Gym_Details.py:82`** · Kat. 5 · 17 Wörter · UI: warning()
 
 - Markierung: –
 
@@ -1462,7 +1099,7 @@ Drag to see when another pass becomes cheaper.
 No price information for this gym yet. Found one? Add it on the 'Add a price' page.
 ````
 
-**`views/2_Gym_Details.py:88–90`** · Kat. 5 · 32 Wörter · UI: section()
+**`views/2_Gym_Details.py:85–87`** · Kat. 5 · 32 Wörter · UI: section()
 
 - Markierung: redundant mit README Z. 109–110 (Feature-Liste)
 
@@ -1471,7 +1108,7 @@ How fair is this price?
 A regression model predicts what a gym like this one usually costs per month, from its location, competition, opening hours, facilities and whether it is a chain.
 ````
 
-**`views/2_Gym_Details.py:94`** · Kat. 5 · 6 Wörter · UI: metric()
+**`views/2_Gym_Details.py:91`** · Kat. 5 · 6 Wörter · UI: metric()
 
 - Markierung: –
 
@@ -1479,7 +1116,7 @@ A regression model predicts what a gym like this one usually costs per month, fr
 Fair price predicted by our model
 ````
 
-**`views/2_Gym_Details.py:97–98`** · Kat. 5 · 7 Wörter · UI: metric()
+**`views/2_Gym_Details.py:94–95`** · Kat. 5 · 7 Wörter · UI: metric()
 
 - Markierung: –
 
@@ -1488,7 +1125,7 @@ Value for money
 {gym['value_gap_pct']} % vs. fair price
 ````
 
-**`views/2_Gym_Details.py:101–102`** · Kat. 5 · 22 Wörter · UI: info()
+**`views/2_Gym_Details.py:98–99`** · Kat. 5 · 22 Wörter · UI: info()
 
 - Markierung: –
 
@@ -1496,7 +1133,7 @@ Value for money
 This is a studio / martial-arts school that sells sessions rather than open gym access, so our fair-price model does not cover it.
 ````
 
-**`views/2_Gym_Details.py:104–105`** · Kat. 5 · 28 Wörter · UI: info()
+**`views/2_Gym_Details.py:101–102`** · Kat. 5 · 28 Wörter · UI: info()
 
 - Markierung: –
 
@@ -1504,15 +1141,15 @@ This is a studio / martial-arts school that sells sessions rather than open gym 
 This gym publishes no price. The fair price is the model's estimate of what a gym like this usually costs, so treat it as a rough guide only.
 ````
 
-**`views/2_Gym_Details.py:110–116`** · Kat. 5 · 73 Wörter · UI: caption()
+**`views/2_Gym_Details.py:107–113`** · Kat. 5 · 72 Wörter · UI: caption()
 
-- Markierung: lang; AI-typisch ("Honest accuracy"); redundant mit `utils/constants.py` Z. 128–132
+- Markierung: lang; redundant mit `utils/constants.py` Z. 125–129 (Value-Badge-Vorbehalt)
 
 ````text
-Honest accuracy: on gym brands it has never seen, the model is off by about ±{model_mae} CHF/month on average, only a little better than simply using the city average (±{base_mae}). So the badge is a hint, not a verdict: Good value = more than {VALUE_THRESHOLD} below the fair price, Pricey = more than {VALUE_THRESHOLD} above. For gyms with a published price, the fair price comes from a model that did not see the gym's brand.
+Accuracy: on gym brands it has never seen, the model is off by about ±{model_mae} CHF/month on average, only a little better than simply using the city average (±{base_mae}). So the badge is a hint, not a verdict: Good value = more than {VALUE_THRESHOLD} below the fair price, Pricey = more than {VALUE_THRESHOLD} above. For gyms with a published price, the fair price comes from a model that did not see the gym's brand.
 ````
 
-**`views/2_Gym_Details.py:128–129`** · Kat. 5 · 8 Wörter · UI: markdown()
+**`views/2_Gym_Details.py:125–126`** · Kat. 5 · 8 Wörter · UI: markdown()
 
 - Markierung: –
 
@@ -1520,7 +1157,7 @@ Honest accuracy: on gym brands it has never seen, the model is off by about ±{m
 **From {trip.place_name}:** {d} km, about {estimate_travel_min(d)} min (estimate)
 ````
 
-**`views/2_Gym_Details.py:139–140`** · Kat. 5 · 15 Wörter · UI: markdown()
+**`views/2_Gym_Details.py:136–137`** · Kat. 5 · 15 Wörter · UI: markdown()
 
 - Markierung: –
 
@@ -1528,7 +1165,7 @@ Honest accuracy: on gym brands it has never seen, the model is off by about ±{m
 **Price used:** submitted by a user (this gym publishes no price). See the submissions below.
 ````
 
-**`views/2_Gym_Details.py:150–151`** · Kat. 5 · 8 Wörter · UI: page_link()
+**`views/2_Gym_Details.py:147–148`** · Kat. 5 · 8 Wörter · UI: page_link()
 
 - Markierung: –
 
@@ -1536,7 +1173,7 @@ Honest accuracy: on gym brands it has never seen, the model is off by about ±{m
 Found a price for this gym? Add it →
 ````
 
-#### `views/3_Compare.py` (7 Stellen, 190 Wörter)
+#### `views/3_Compare.py` (7 Stellen, 179 Wörter)
 
 _1 kurze Kommentare (12 Wörter) nur gezählt; 2 kurze UI-Strings (7 Wörter) nur gezählt._
 
@@ -1553,7 +1190,7 @@ prices, fair price, facilities and travel time.
 """
 ````
 
-**`views/3_Compare.py:8–11`** · Kat. 2 · 25 Wörter · Kopfkommentar (AI note / Sources)
+**`views/3_Compare.py:8–9`** · Kat. 2 · 14 Wörter · Kopfkommentar (AI note / Sources)
 
 - **Kursregel: bleibt erhalten, höchstens straffen nach Rücksprache.**
 - Markierung: –
@@ -1561,19 +1198,17 @@ prices, fair price, facilities and travel time.
 ````text
 # AI note: code drafted with Claude (Anthropic, claude.ai)
 # from our project proposal and prompts.
-# Layout reworked with Claude (Anthropic) on 2026-12-08: header card,
-# light theme.
 ````
 
-**`views/3_Compare.py:22`** · Kat. 5 · Seitentitel (kurz, nur gezählt)
+**`views/3_Compare.py:20`** · Kat. 5 · Seitentitel (kurz, nur gezählt)
 
 - Markierung: –
 
 ````text
-Z. 22: setup_page → Browser-Tab: Compare · TrainAway
+Z. 20: setup_page → Browser-Tab: Compare · TrainAway
 ````
 
-**`views/3_Compare.py:27–29`** · Kat. 5 · 15 Wörter · UI: page_header()
+**`views/3_Compare.py:25–27`** · Kat. 5 · 15 Wörter · UI: page_header()
 
 - Markierung: –
 
@@ -1582,9 +1217,9 @@ Compare gyms side by side
 For your trip: {trip.stay_days} days, {trip.sessions} sessions, staying near {trip.place_name}.
 ````
 
-**`views/3_Compare.py:32–36`** · Kat. 4 · 64 Wörter · Kommentarblock
+**`views/3_Compare.py:30–34`** · Kat. 4 · 64 Wörter · Kommentarblock
 
-- Markierung: lang (Bug-Erklärung)
+- Markierung: –
 
 ````text
 # The widget keeps its own state under a fixed key. A `default` that changes
@@ -1594,7 +1229,7 @@ For your trip: {trip.stay_days} days, {trip.sessions} sessions, staying near {tr
 # Find page's "Compare" button also fills) whenever it is missing.
 ````
 
-**`views/3_Compare.py:45`** · Kat. 5 · 12 Wörter · UI: info()
+**`views/3_Compare.py:43`** · Kat. 5 · 12 Wörter · UI: info()
 
 - Markierung: –
 
@@ -1602,7 +1237,7 @@ For your trip: {trip.stay_days} days, {trip.sessions} sessions, staying near {tr
 Pick at least two gyms (or use 'Compare' on the Find page).
 ````
 
-**`views/3_Compare.py:72–73`** · Kat. 5 · 8 Wörter · UI: success()
+**`views/3_Compare.py:70–71`** · Kat. 5 · 8 Wörter · UI: success()
 
 - Markierung: –
 
@@ -1610,7 +1245,7 @@ Pick at least two gyms (or use 'Compare' on the Find page).
 Cheapest for your stay: **{winner['name']}**, {chf(winner['total_cost_chf'])} via {winner['best_option']}.
 ````
 
-**`views/3_Compare.py:84–85`** · Kat. 5 · 18 Wörter · UI: caption()
+**`views/3_Compare.py:82–83`** · Kat. 5 · 18 Wörter · UI: caption()
 
 - Markierung: redundant mit about_and_model Z. 44–45 und README "Data sources" (Facility-Zustände)
 
@@ -1618,7 +1253,7 @@ Cheapest for your stay: **{winner['name']}**, {chf(winner['total_cost_chf'])} vi
 ✓ = the gym says it offers this · ✗ = the gym's own facility list doesn't include it · ? = the gym doesn't say.
 ````
 
-#### `views/4_Add_a_Price.py` (16 Stellen, 355 Wörter)
+#### `views/4_Add_a_Price.py` (16 Stellen, 334 Wörter)
 
 _2 kurze Kommentare (11 Wörter) nur gezählt; 13 kurze UI-Strings (32 Wörter) nur gezählt._
 
@@ -1635,7 +1270,7 @@ gyms without a published price, never replace one.
 """
 ````
 
-**`views/4_Add_a_Price.py:8–13`** · Kat. 2 · 38 Wörter · Kopfkommentar (AI note / Sources)
+**`views/4_Add_a_Price.py:8–11`** · Kat. 2 · 17 Wörter · Kopfkommentar (AI note / Sources)
 
 - **Kursregel: bleibt erhalten, höchstens straffen nach Rücksprache.**
 - Markierung: –
@@ -1645,19 +1280,17 @@ gyms without a published price, never replace one.
 # from our project proposal and prompts.
 # Sources:
 # st.form: https://docs.streamlit.io/develop/api-reference/execution-flow/st.form
-# Layout reworked with Claude (Anthropic) on 2026-12-08: header card, form with a
-# full-width accent button, section titles without labels, light theme.
 ````
 
-**`views/4_Add_a_Price.py:26`** · Kat. 5 · Seitentitel (kurz, nur gezählt)
+**`views/4_Add_a_Price.py:24`** · Kat. 5 · Seitentitel (kurz, nur gezählt)
 
 - Markierung: –
 
 ````text
-Z. 26: setup_page → Browser-Tab: Add a price · TrainAway
+Z. 24: setup_page → Browser-Tab: Add a price · TrainAway
 ````
 
-**`views/4_Add_a_Price.py:29–31`** · Kat. 5 · 36 Wörter · UI: page_header()
+**`views/4_Add_a_Price.py:27–29`** · Kat. 5 · 36 Wörter · UI: page_header()
 
 - Markierung: AI-typisch ("help the next traveller")
 
@@ -1666,7 +1299,7 @@ Add a gym price you found
 Saw a price on a gym's website or at the front desk? Add it here and help the next traveller. Gyms <b>without</b> a published price in our data benefit most.
 ````
 
-**`views/4_Add_a_Price.py:36–37`** · Kat. 5 · 26 Wörter · UI: caption()
+**`views/4_Add_a_Price.py:34–35`** · Kat. 5 · 26 Wörter · UI: caption()
 
 - Markierung: –
 
@@ -1674,7 +1307,7 @@ Saw a price on a gym's website or at the front desk? Add it here and help the ne
 {missing} gyms in {city_label(city)} still have no price. A price you add for one of them is used in the ranking right away, marked as user-submitted.
 ````
 
-**`views/4_Add_a_Price.py:42`** · Kat. 4 · 15 Wörter · Kommentarblock
+**`views/4_Add_a_Price.py:40`** · Kat. 4 · 15 Wörter · Kommentarblock
 
 - Markierung: –
 
@@ -1682,7 +1315,7 @@ Saw a price on a gym's website or at the front desk? Add it here and help the ne
 # A form submits all fields at once, so the page doesn't rerun on every keystroke.
 ````
 
-**`views/4_Add_a_Price.py:47`** · Kat. 5 · 7 Wörter · UI: text_input()
+**`views/4_Add_a_Price.py:45`** · Kat. 5 · 7 Wörter · UI: text_input()
 
 - Markierung: –
 
@@ -1690,7 +1323,7 @@ Saw a price on a gym's website or at the front desk? Add it here and help the ne
 Where did you see it? (link, optional)
 ````
 
-**`views/4_Add_a_Price.py:48`** · Kat. 5 · 8 Wörter · UI: text_input()
+**`views/4_Add_a_Price.py:46`** · Kat. 5 · 8 Wörter · UI: text_input()
 
 - Markierung: –
 
@@ -1699,7 +1332,7 @@ Note (optional)
 e.g. student price, promo until March
 ````
 
-**`views/4_Add_a_Price.py:60–62`** · Kat. 5 · 30 Wörter · UI: success()
+**`views/4_Add_a_Price.py:58–60`** · Kat. 5 · 30 Wörter · UI: success()
 
 - Markierung: lang
 
@@ -1707,7 +1340,7 @@ e.g. student price, promo until March
 Thanks! Saved {amount} CHF ({ptype_label}) for {labels[gym_id].split('  ·')[0]}. If this gym had no published price, it now counts in the ranking. Retrain the model below to learn from it too.
 ````
 
-**`views/4_Add_a_Price.py:80–81`** · Kat. 4 · 21 Wörter · Kommentarblock
+**`views/4_Add_a_Price.py:78–79`** · Kat. 4 · 21 Wörter · Kommentarblock
 
 - Markierung: –
 
@@ -1716,7 +1349,7 @@ Thanks! Saved {amount} CHF ({ptype_label}) for {labels[gym_id].split('  ·')[0]}
 # button: prices were collected with AI assistance, not fetched live)
 ````
 
-**`views/4_Add_a_Price.py:82–83`** · Kat. 5 · 19 Wörter · UI: section()
+**`views/4_Add_a_Price.py:80–81`** · Kat. 5 · 19 Wörter · UI: section()
 
 - Markierung: –
 
@@ -1725,7 +1358,7 @@ What TrainAway knows right now
 Retrain the fair-price model after users have added prices for gyms that publish none.
 ````
 
-**`views/4_Add_a_Price.py:89`** · Kat. 3 · 11 Wörter · Docstring def _mae
+**`views/4_Add_a_Price.py:87`** · Kat. 3 · 11 Wörter · Docstring def _mae
 
 - Markierung: –
 
@@ -1733,7 +1366,7 @@ Retrain the fair-price model after users have added prices for gyms that publish
     """(model MAE, baseline MAE) on unseen brands, from a metrics dict."""
 ````
 
-**`views/4_Add_a_Price.py:97–103`** · Kat. 5 · 12 Wörter · UI: stat_tiles()
+**`views/4_Add_a_Price.py:95–101`** · Kat. 5 · 12 Wörter · UI: stat_tiles()
 
 - Markierung: –
 
@@ -1743,7 +1376,7 @@ with a monthly or annual price
 user-submitted prices
 ````
 
-**`views/4_Add_a_Price.py:105–107`** · Kat. 5 · 24 Wörter · UI: caption()
+**`views/4_Add_a_Price.py:103–105`** · Kat. 5 · 24 Wörter · UI: caption()
 
 - Markierung: –
 
@@ -1751,7 +1384,7 @@ user-submitted prices
 Last trained {metrics['trained_at'].replace('T', ' ')} on {metrics['n_rows']} gyms from {metrics['n_brands']} brands ({metrics['n_community_rows']} prices from users). Error = average miss on gym brands the model has never seen.
 ````
 
-**`views/4_Add_a_Price.py:113–115`** · Kat. 5 · 19 Wörter · UI: success()
+**`views/4_Add_a_Price.py:111–113`** · Kat. 5 · 19 Wörter · UI: success()
 
 - Markierung: –
 
@@ -1759,7 +1392,7 @@ Last trained {metrics['trained_at'].replace('T', ' ')} on {metrics['n_rows']} gy
 Retrained on {new['n_rows']} gyms ({new['n_community_rows']} from users). {new['best_model']}: ±{new_mae[0]} CHF/month on unseen brands, vs ±{new_mae[1]} for the city-average baseline.
 ````
 
-**`views/4_Add_a_Price.py:116–117`** · Kat. 4 · 20 Wörter · Kommentarblock
+**`views/4_Add_a_Price.py:114–115`** · Kat. 4 · 20 Wörter · Kommentarblock
 
 - Markierung: –
 
@@ -1768,7 +1401,7 @@ Retrained on {new['n_rows']} gyms ({new['n_community_rows']} from users). {new['
 # The figures are built in utils/charts.py from ml/metrics.json.
 ````
 
-**`views/4_Add_a_Price.py:119–120`** · Kat. 5 · 22 Wörter · UI: section()
+**`views/4_Add_a_Price.py:117–118`** · Kat. 5 · 22 Wörter · UI: section()
 
 - Markierung: –
 
@@ -1789,7 +1422,7 @@ Error of each model on unseen brands vs. a random split, and what drives the pri
 """Shared helpers used by several pages."""
 ````
 
-#### `utils/charts.py` (17 Stellen, 359 Wörter)
+#### `utils/charts.py` (17 Stellen, 343 Wörter)
 
 _7 kurze Kommentare (44 Wörter) nur gezählt._
 
@@ -1806,7 +1439,7 @@ same colours and style.
 """
 ````
 
-**`utils/charts.py:8–14`** · Kat. 2 · 48 Wörter · Kopfkommentar (AI note / Sources)
+**`utils/charts.py:8–12`** · Kat. 2 · 32 Wörter · Kopfkommentar (AI note / Sources)
 
 - **Kursregel: bleibt erhalten, höchstens straffen nach Rücksprache.**
 - Markierung: –
@@ -1817,11 +1450,9 @@ same colours and style.
 # Sources:
 # Plotly Express docs: https://plotly.com/python/plotly-express/
 # Map: go.Scattermap, basemap tiles from CARTO on OpenStreetMap data (no API key needed).
-# Layout reworked with Claude (Anthropic) on 2026-12-08: light Plotly theme,
-# colours from THEME, light carto-positron basemap.
 ````
 
-**`utils/charts.py:29–30`** · Kat. 4 · 22 Wörter · Kommentarblock
+**`utils/charts.py:27–28`** · Kat. 4 · 22 Wörter · Kommentarblock
 
 - Markierung: –
 
@@ -1830,7 +1461,7 @@ same colours and style.
 # colour-blind separation on white. The first one is the app's accent.
 ````
 
-**`utils/charts.py:49`** · Kat. 3 · 9 Wörter · Docstring def _style
+**`utils/charts.py:47`** · Kat. 3 · 9 Wörter · Docstring def _style
 
 - Markierung: –
 
@@ -1838,7 +1469,7 @@ same colours and style.
     """Shared light layout: white background, faint grid, compact margins."""
 ````
 
-**`utils/charts.py:69–73`** · Kat. 3 · 33 Wörter · Docstring def gym_map
+**`utils/charts.py:67–71`** · Kat. 3 · 33 Wörter · Docstring def gym_map
 
 - Markierung: –
 
@@ -1850,7 +1481,7 @@ same colours and style.
     """
 ````
 
-**`utils/charts.py:96–97`** · Kat. 4 · 20 Wörter · Kommentarblock
+**`utils/charts.py:94–95`** · Kat. 4 · 20 Wörter · Kommentarblock
 
 - Markierung: –
 
@@ -1859,7 +1490,7 @@ same colours and style.
 # that matches the app's light theme. No API key needed.
 ````
 
-**`utils/charts.py:112`** · Kat. 3 · 12 Wörter · Docstring def cost_options_bar
+**`utils/charts.py:110`** · Kat. 3 · 12 Wörter · Docstring def cost_options_bar
 
 - Markierung: –
 
@@ -1867,7 +1498,7 @@ same colours and style.
     """Horizontal bar chart: total cost of each access option for the stay."""
 ````
 
-**`utils/charts.py:125–128`** · Kat. 3 · 25 Wörter · Docstring def real_vs_fair_scatter
+**`utils/charts.py:123–126`** · Kat. 3 · 25 Wörter · Docstring def real_vs_fair_scatter
 
 - Markierung: –
 
@@ -1878,7 +1509,7 @@ same colours and style.
     """
 ````
 
-**`utils/charts.py:154`** · Kat. 3 · 8 Wörter · Docstring def feature_importance_bar
+**`utils/charts.py:152`** · Kat. 3 · 8 Wörter · Docstring def feature_importance_bar
 
 - Markierung: –
 
@@ -1886,7 +1517,7 @@ same colours and style.
     """Which features the Random Forest relies on most."""
 ````
 
-**`utils/charts.py:165`** · Kat. 3 · 7 Wörter · Docstring def ridge_coefficients_bar
+**`utils/charts.py:163`** · Kat. 3 · 7 Wörter · Docstring def ridge_coefficients_bar
 
 - Markierung: –
 
@@ -1894,7 +1525,7 @@ same colours and style.
     """Ridge coefficients: CHF/month effect of each feature."""
 ````
 
-**`utils/charts.py:179`** · Kat. 3 · 10 Wörter · Docstring def model_comparison_bar
+**`utils/charts.py:177`** · Kat. 3 · 10 Wörter · Docstring def model_comparison_bar
 
 - Markierung: –
 
@@ -1902,7 +1533,7 @@ same colours and style.
     """Mean absolute error of each model under both validation schemes."""
 ````
 
-**`utils/charts.py:191–192`** · Kat. 4 · 16 Wörter · Kommentarblock
+**`utils/charts.py:189–190`** · Kat. 4 · 16 Wörter · Kommentarblock
 
 - Markierung: –
 
@@ -1911,7 +1542,7 @@ same colours and style.
 # names on narrow screens.
 ````
 
-**`utils/charts.py:201`** · Kat. 3 · 11 Wörter · Docstring def compare_cost_bar
+**`utils/charts.py:199`** · Kat. 3 · 11 Wörter · Docstring def compare_cost_bar
 
 - Markierung: –
 
@@ -1919,7 +1550,7 @@ same colours and style.
     """Compare page: cheapest total cost of each selected gym (winner highlighted)."""
 ````
 
-**`utils/charts.py:215`** · Kat. 3 · 11 Wörter · Docstring def price_distribution
+**`utils/charts.py:213`** · Kat. 3 · 11 Wörter · Docstring def price_distribution
 
 - Markierung: –
 
@@ -1927,7 +1558,7 @@ same colours and style.
     """Model doc chart: monthly prices per city (one dot per gym)."""
 ````
 
-**`utils/charts.py:225–228`** · Kat. 3 · 22 Wörter · Docstring def city_overview
+**`utils/charts.py:223–226`** · Kat. 3 · 22 Wörter · Docstring def city_overview
 
 - Markierung: –
 
@@ -1938,7 +1569,7 @@ same colours and style.
     """
 ````
 
-**`utils/charts.py:256–260`** · Kat. 3 · 37 Wörter · Docstring def stay_length_curve
+**`utils/charts.py:254–258`** · Kat. 3 · 37 Wörter · Docstring def stay_length_curve
 
 - Markierung: –
 
@@ -1950,7 +1581,7 @@ same colours and style.
     """
 ````
 
-**`utils/charts.py:273–274`** · Kat. 4 · 29 Wörter · Kommentarblock
+**`utils/charts.py:271–272`** · Kat. 4 · 29 Wörter · Kommentarblock
 
 - Markierung: –
 
@@ -1959,7 +1590,7 @@ same colours and style.
 # and a little room on the right, so the last tick label (180) isn't cut.
 ````
 
-#### `utils/constants.py` (16 Stellen, 561 Wörter)
+#### `utils/constants.py` (16 Stellen, 531 Wörter)
 
 _12 kurze Kommentare (63 Wörter) nur gezählt._
 
@@ -1977,7 +1608,7 @@ comment next to the value.
 """
 ````
 
-**`utils/constants.py:9–14`** · Kat. 2 · 48 Wörter · Kopfkommentar (AI note / Sources)
+**`utils/constants.py:9–12`** · Kat. 2 · 25 Wörter · Kopfkommentar (AI note / Sources)
 
 - **Kursregel: bleibt erhalten, höchstens straffen nach Rücksprache.**
 - Markierung: abweichendes Format (kein "AI note:"-Präfix)
@@ -1985,13 +1616,11 @@ comment next to the value.
 ````text
 # Sources:
 # Coordinates of the main stations come from transport.opendata.ch
-# (/v1/locations), checked on 4 Dec 2026 (Zurich, Bern, St. Gallen) and
-# 6 Dec 2026 (the seven cities added then).
+# (/v1/locations), checked on 4 and 6 Dec 2026.
 # Built with Claude (Anthropic) AI assistance during development
-# Colours (THEME, BADGE_STYLES) for the light layout reworked with Claude on 2026-12-08.
 ````
 
-**`utils/constants.py:18–19`** · Kat. 4 · 10 Wörter · Kommentarblock
+**`utils/constants.py:16–17`** · Kat. 4 · 10 Wörter · Kommentarblock
 
 - Markierung: –
 
@@ -2000,7 +1629,7 @@ comment next to the value.
 # Path(__file__).parent.parent is the project root, wherever it is deployed.
 ````
 
-**`utils/constants.py:28–32`** · Kat. 4 · 54 Wörter · Kommentarblock
+**`utils/constants.py:26–30`** · Kat. 4 · 54 Wörter · Kommentarblock
 
 - Markierung: –
 
@@ -2012,7 +1641,7 @@ comment next to the value.
 # "distance to the city centre" because almost every traveller arrives there.
 ````
 
-**`utils/constants.py:46–48`** · Kat. 4 · 33 Wörter · Kommentarblock
+**`utils/constants.py:44–46`** · Kat. 4 · 33 Wörter · Kommentarblock
 
 - Markierung: –
 
@@ -2022,7 +1651,7 @@ comment next to the value.
 # transport.opendata.ch place search is unreachable.
 ````
 
-**`utils/constants.py:109–112`** · Kat. 4 · 39 Wörter · Kommentarblock
+**`utils/constants.py:107–110`** · Kat. 4 · 39 Wörter · Kommentarblock
 
 - Markierung: –
 
@@ -2033,7 +1662,7 @@ comment next to the value.
 # shown and this is not on it, blank = unknown.
 ````
 
-**`utils/constants.py:122–125`** · Kat. 4 · 33 Wörter · Kommentarblock
+**`utils/constants.py:120–123`** · Kat. 4 · 33 Wörter · Kommentarblock
 
 - Markierung: –
 
@@ -2044,19 +1673,19 @@ comment next to the value.
 # not comparable and would confuse the model.
 ````
 
-**`utils/constants.py:128–132`** · Kat. 4 · 60 Wörter · Kommentarblock
+**`utils/constants.py:126–130`** · Kat. 4 · 59 Wörter · Kommentarblock
 
-- Markierung: redundant mit `views/2_Gym_Details.py` Z. 110–115 und about_and_model "Honest reading"; AI-typisch ("Honest caveat")
+- Markierung: redundant mit `views/2_Gym_Details.py` (Caption "Accuracy: …")
 
 ````text
 # A gym is called "good value" if its real price is at least 15 % below the
 # fair price the model predicts, and "pricey" if 15 % above. Smaller gaps are
-# treated as normal variation. Honest caveat: the model's typical error on
-# unseen brands is larger than 15 % (see docs/about_and_model.md), so the badge is a hint
+# treated as normal variation. Caveat: the model's typical error on
+# unseen brands is larger than 15 % (see README.md), so the badge is a hint
 # for the user, not a verdict.
 ````
 
-**`utils/constants.py:138–140`** · Kat. 4 · 26 Wörter · Kommentarblock
+**`utils/constants.py:136–138`** · Kat. 4 · 26 Wörter · Kommentarblock
 
 - Markierung: –
 
@@ -2066,7 +1695,7 @@ comment next to the value.
 # value for money counts least.
 ````
 
-**`utils/constants.py:143–145`** · Kat. 4 · 36 Wörter · Kommentarblock
+**`utils/constants.py:141–143`** · Kat. 4 · 36 Wörter · Kommentarblock
 
 - Markierung: redundant mit Docstring `utils/geo.estimate_travel_min`
 
@@ -2076,7 +1705,7 @@ comment next to the value.
 # including stops, plus ~6 min for walking to the stop and waiting.
 ````
 
-**`utils/constants.py:151–152`** · Kat. 4 · 22 Wörter · Kommentarblock
+**`utils/constants.py:149–150`** · Kat. 4 · 22 Wörter · Kommentarblock
 
 - Markierung: –
 
@@ -2085,18 +1714,18 @@ comment next to the value.
 # travel times. Kept small because each gym is one API call.
 ````
 
-**`utils/constants.py:156–159`** · Kat. 4 · 44 Wörter · Kommentarblock
+**`utils/constants.py:154–157`** · Kat. 4 · 38 Wörter · Kommentarblock
 
 - Markierung: redundant mit `.streamlit/config.toml` Z. 1–3
 
 ````text
 # Look & feel: every colour of the app in one place
-# Light, calm theme (layout reworked on 8 Dec 2026). utils/ui.py turns THEME
+# Light, calm theme. utils/ui.py turns THEME
 # into CSS variables and utils/charts.py uses it for Plotly. The same hex
 # values are repeated in .streamlit/config.toml, because TOML can't import Python.
 ````
 
-**`utils/constants.py:165–166`** · Kat. 4 · 25 Wörter · Kommentarblock
+**`utils/constants.py:163–164`** · Kat. 4 · 25 Wörter · Kommentarblock
 
 - Markierung: –
 
@@ -2105,7 +1734,7 @@ comment next to the value.
 # so they stay readable on light parts of the photo (8:1 on white).
 ````
 
-**`utils/constants.py:169–170`** · Kat. 4 · 17 Wörter · Kommentarblock
+**`utils/constants.py:167–168`** · Kat. 4 · 17 Wörter · Kommentarblock
 
 - Markierung: –
 
@@ -2114,7 +1743,7 @@ comment next to the value.
 # 10.3:1 contrast with white text (WCAG AAA).
 ````
 
-**`utils/constants.py:182–184`** · Kat. 4 · 41 Wörter · Kommentarblock
+**`utils/constants.py:180–182`** · Kat. 4 · 41 Wörter · Kommentarblock
 
 - Markierung: –
 
@@ -2124,7 +1753,7 @@ comment next to the value.
 # blindness. Each badge also carries its text, so colour is never the only signal.
 ````
 
-**`utils/constants.py:192–193`** · Kat. 4 · 16 Wörter · Kommentarblock
+**`utils/constants.py:190–191`** · Kat. 4 · 16 Wörter · Kommentarblock
 
 - Markierung: –
 
@@ -2329,7 +1958,7 @@ need, budget) into a ranked table. The page only displays the result.
     """
 ````
 
-#### `utils/ui.py` (27 Stellen, 579 Wörter)
+#### `utils/ui.py` (27 Stellen, 558 Wörter)
 
 _5 kurze Kommentare (33 Wörter) nur gezählt; 3 kurze UI-Strings (6 Wörter) nur gezählt._
 
@@ -2345,10 +1974,10 @@ Every page starts with `setup_page(...)` and gets its data from
 """
 ````
 
-**`utils/ui.py:7–14`** · Kat. 2 · 57 Wörter · Kopfkommentar (AI note / Sources)
+**`utils/ui.py:7–12`** · Kat. 2 · 35 Wörter · Kopfkommentar (AI note / Sources)
 
 - **Kursregel: bleibt erhalten, höchstens straffen nach Rücksprache.**
-- Markierung: längster Kopfkommentar (Font-Lizenz, Layout-Historie)
+- Markierung: längster Kopfkommentar (Quellen inkl. Font-Lizenz)
 
 ````text
 # AI note: code drafted with Claude (Anthropic, claude.ai)
@@ -2357,11 +1986,9 @@ Every page starts with `setup_page(...)` and gets its data from
 # Streamlit caching: https://docs.streamlit.io/develop/concepts/architecture/caching
 # Custom CSS via st.markdown(unsafe_allow_html=True): Streamlit docs + community
 # forum examples. Font: Inter (Google Fonts), SIL Open Font License.
-# Layout reworked with Claude (Anthropic) on 2026-12-08: light theme, top
-# menu as pills, header card, stat tiles, result cards, colours from THEME.
 ````
 
-**`utils/ui.py:29–32`** · Kat. 4 · 32 Wörter · Kommentarblock
+**`utils/ui.py:27–30`** · Kat. 4 · 32 Wörter · Kommentarblock
 
 - Markierung: –
 
@@ -2372,7 +1999,7 @@ Every page starts with `setup_page(...)` and gets its data from
 # falls back to the system font.
 ````
 
-**`utils/ui.py:182–186`** · Kat. 4 · 47 Wörter · Kommentarblock
+**`utils/ui.py:180–184`** · Kat. 4 · 47 Wörter · Kommentarblock
 
 - Markierung: redundant mit `static/README.md` und `.streamlit/config.toml` Z. 27
 
@@ -2384,7 +2011,7 @@ Every page starts with `setup_page(...)` and gets its data from
 # so text, cards and charts stay readable. No file there = plain grey page.
 ````
 
-**`utils/ui.py:192`** · Kat. 3 · 10 Wörter · Docstring def _background_css
+**`utils/ui.py:190`** · Kat. 3 · 10 Wörter · Docstring def _background_css
 
 - Markierung: –
 
@@ -2392,7 +2019,7 @@ Every page starts with `setup_page(...)` and gets its data from
     """CSS for the background photo, or '' if static/ holds none."""
 ````
 
-**`utils/ui.py:209–212`** · Kat. 3 · 20 Wörter · Docstring def setup_page
+**`utils/ui.py:207–210`** · Kat. 3 · 20 Wörter · Docstring def setup_page
 
 - Markierung: –
 
@@ -2403,7 +2030,7 @@ Every page starts with `setup_page(...)` and gets its data from
     """
 ````
 
-**`utils/ui.py:220–223`** · Kat. 3 · 26 Wörter · Docstring def page_header
+**`utils/ui.py:218–221`** · Kat. 3 · 26 Wörter · Docstring def page_header
 
 - Markierung: –
 
@@ -2414,7 +2041,7 @@ Every page starts with `setup_page(...)` and gets its data from
     """
 ````
 
-**`utils/ui.py:230`** · Kat. 3 · 9 Wörter · Docstring def section
+**`utils/ui.py:228`** · Kat. 3 · 9 Wörter · Docstring def section
 
 - Markierung: –
 
@@ -2422,7 +2049,7 @@ Every page starts with `setup_page(...)` and gets its data from
     """A spacious section start: title and optional grey caption."""
 ````
 
-**`utils/ui.py:237`** · Kat. 3 · 12 Wörter · Docstring def card
+**`utils/ui.py:235`** · Kat. 3 · 12 Wörter · Docstring def card
 
 - Markierung: –
 
@@ -2430,7 +2057,7 @@ Every page starts with `setup_page(...)` and gets its data from
     """A white card (bordered container). The key gives it a CSS class."""
 ````
 
-**`utils/ui.py:243–246`** · Kat. 3 · 23 Wörter · Docstring def card_html
+**`utils/ui.py:241–244`** · Kat. 3 · 23 Wörter · Docstring def card_html
 
 - Markierung: –
 
@@ -2441,7 +2068,7 @@ Every page starts with `setup_page(...)` and gets its data from
     """
 ````
 
-**`utils/ui.py:256`** · Kat. 3 · 13 Wörter · Docstring def kpi_row
+**`utils/ui.py:254`** · Kat. 3 · 13 Wörter · Docstring def kpi_row
 
 - Markierung: –
 
@@ -2449,7 +2076,7 @@ Every page starts with `setup_page(...)` and gets its data from
     """HTML for the number row at the bottom of a card: [(value, label), ...]."""
 ````
 
-**`utils/ui.py:263–266`** · Kat. 3 · 24 Wörter · Docstring def stat_tiles
+**`utils/ui.py:261–264`** · Kat. 3 · 24 Wörter · Docstring def stat_tiles
 
 - Markierung: –
 
@@ -2460,7 +2087,7 @@ Every page starts with `setup_page(...)` and gets its data from
     """
 ````
 
-**`utils/ui.py:273`** · Kat. 5 · 6 Wörter · UI: show_spinner
+**`utils/ui.py:271`** · Kat. 5 · 6 Wörter · UI: show_spinner
 
 - Markierung: –
 
@@ -2468,7 +2095,7 @@ Every page starts with `setup_page(...)` and gets its data from
 Warming up: preparing database and model…
 ````
 
-**`utils/ui.py:275–279`** · Kat. 3 · 34 Wörter · Docstring def _bootstrap
+**`utils/ui.py:273–277`** · Kat. 3 · 34 Wörter · Docstring def _bootstrap
 
 - Markierung: –
 
@@ -2480,7 +2107,7 @@ Warming up: preparing database and model…
     """
 ````
 
-**`utils/ui.py:288–291`** · Kat. 3 · 23 Wörter · Docstring def get_gyms
+**`utils/ui.py:286–289`** · Kat. 3 · 23 Wörter · Docstring def get_gyms
 
 - Markierung: –
 
@@ -2491,7 +2118,7 @@ Warming up: preparing database and model…
     """
 ````
 
-**`utils/ui.py:297`** · Kat. 3 · 5 Wörter · Docstring def get_metrics
+**`utils/ui.py:295`** · Kat. 3 · 5 Wörter · Docstring def get_metrics
 
 - Markierung: –
 
@@ -2499,7 +2126,7 @@ Warming up: preparing database and model…
     """Model metrics from ml/metrics.json (cached)."""
 ````
 
-**`utils/ui.py:302`** · Kat. 3 · 10 Wörter · Docstring def refresh_data
+**`utils/ui.py:300`** · Kat. 3 · 10 Wörter · Docstring def refresh_data
 
 - Markierung: –
 
@@ -2507,7 +2134,7 @@ Warming up: preparing database and model…
     """Clear cached data after the DB or the model changed."""
 ````
 
-**`utils/ui.py:308`** · Kat. 3 · 10 Wörter · Docstring def get_trip
+**`utils/ui.py:306`** · Kat. 3 · 10 Wörter · Docstring def get_trip
 
 - Markierung: –
 
@@ -2515,21 +2142,21 @@ Warming up: preparing database and model…
     """The user's trip settings, shared by all pages via session_state."""
 ````
 
-**`utils/ui.py:315–321`** · Kat. 3 · 65 Wörter · Docstring def trip_widget
+**`utils/ui.py:313–319`** · Kat. 3 · 66 Wörter · Docstring def trip_widget
 
-- Markierung: lang (Bug-Historie "which made the sliders jump back")
+- Markierung: –
 
 ````text
     """Show a widget bound to one trip setting, so it keeps its value.
 
     Each widget gets a fixed key and reads its value from session_state. Without a key,
-    Streamlit rebuilds a widget whose default value changed, which made the sliders jump
-    back after you let go. If another page or a preset changed the trip, the widget is
+    Streamlit rebuilds a widget whose default value changed, so a slider would jump back
+    after the user lets go. If another page or a preset changed the trip, the widget is
     updated to match before it is drawn.
     """
 ````
 
-**`utils/ui.py:334`** · Kat. 3 · 14 Wörter · Docstring def set_city
+**`utils/ui.py:332`** · Kat. 3 · 14 Wörter · Docstring def set_city
 
 - Markierung: –
 
@@ -2537,7 +2164,7 @@ Warming up: preparing database and model…
     """Switch the trip to another city and reset the place to its main station."""
 ````
 
-**`utils/ui.py:342`** · Kat. 3 · 17 Wörter · Docstring def badge_html
+**`utils/ui.py:340`** · Kat. 3 · 17 Wörter · Docstring def badge_html
 
 - Markierung: –
 
@@ -2545,7 +2172,7 @@ Warming up: preparing database and model…
     """A small pill with text: dark text on a light tint (colour is never the only signal)."""
 ````
 
-**`utils/ui.py:349`** · Kat. 3 · 10 Wörter · Docstring def facility_state
+**`utils/ui.py:347`** · Kat. 3 · 10 Wörter · Docstring def facility_state
 
 - Markierung: –
 
@@ -2553,7 +2180,7 @@ Warming up: preparing database and model…
     """'yes', 'no' or 'unknown' for one facility of one gym."""
 ````
 
-**`utils/ui.py:357`** · Kat. 3 · 9 Wörter · Docstring def facility_chips
+**`utils/ui.py:355`** · Kat. 3 · 9 Wörter · Docstring def facility_chips
 
 - Markierung: –
 
@@ -2561,7 +2188,7 @@ Warming up: preparing database and model…
     """HTML chips for all facilities: ✓ has it, ✗ doesn't, ? unknown."""
 ````
 
-**`utils/ui.py:367`** · Kat. 3 · 12 Wörter · Docstring def facilities_text
+**`utils/ui.py:365`** · Kat. 3 · 12 Wörter · Docstring def facilities_text
 
 - Markierung: –
 
@@ -2569,7 +2196,7 @@ Warming up: preparing database and model…
     """'Free weights · Sauna · …' for the facilities a gym is known to have."""
 ````
 
-**`utils/ui.py:377`** · Kat. 3 · 8 Wörter · Docstring def chf
+**`utils/ui.py:375`** · Kat. 3 · 8 Wörter · Docstring def chf
 
 - Markierung: –
 
@@ -2577,7 +2204,7 @@ Warming up: preparing database and model…
     """Format a number as CHF, or '–' if missing."""
 ````
 
-**`utils/ui.py:384`** · Kat. 3 · 9 Wörter · Docstring def footer
+**`utils/ui.py:382`** · Kat. 3 · 9 Wörter · Docstring def footer
 
 - Markierung: –
 
@@ -2585,7 +2212,7 @@ Warming up: preparing database and model…
     """Data credits shown at the bottom of every page."""
 ````
 
-**`utils/ui.py:386–389`** · Kat. 5 · 40 Wörter · UI: caption()
+**`utils/ui.py:384–387`** · Kat. 5 · 40 Wörter · UI: caption()
 
 - Markierung: –
 
@@ -2611,7 +2238,7 @@ _6 kurze Kommentare (35 Wörter) nur gezählt._
 
 **`data/db.py:1–15`** · Kat. 3 · 104 Wörter · Docstring Modul
 
-- Markierung: redundant mit README Z. 64 und about_and_model (Tabellenliste)
+- Markierung: redundant mit README Z. 64 (Tabellenliste)
 
 ````text
 """SQLite database layer for TrainAway. ALL SQL of the project lives here.
@@ -3050,7 +2677,7 @@ training/serving mismatch).
     """
 ````
 
-#### `ml/price_model.py` (18 Stellen, 587 Wörter)
+#### `ml/price_model.py` (18 Stellen, 585 Wörter)
 
 _9 kurze Kommentare (50 Wörter) nur gezählt._
 
@@ -3175,13 +2802,13 @@ Run from the project root:  python -m ml.price_model
     """
 ````
 
-**`ml/price_model.py:174–176`** · Kat. 4 · 34 Wörter · Kommentarblock
+**`ml/price_model.py:174–176`** · Kat. 4 · 33 Wörter · Kommentarblock
 
 - Markierung: redundant mit Docstring `add_fair_prices` und Modul-Docstring
 
 ````text
 # Fair price of each priced gym = prediction from the fold where its
-# brand was NOT in the training data (out-of-fold). That is the honest
+# brand was NOT in the training data (out-of-fold). That is the
 # answer to "what would a gym like this normally cost?".
 ````
 
@@ -3233,14 +2860,14 @@ Run from the project root:  python -m ml.price_model
     """Turn real vs. fair price into the badge shown in the app."""
 ````
 
-**`ml/price_model.py:261–268`** · Kat. 3 · 53 Wörter · Docstring def add_fair_prices
+**`ml/price_model.py:261–268`** · Kat. 3 · 52 Wörter · Docstring def add_fair_prices
 
 - Markierung: –
 
 ````text
     """Add fair_price_chf, value_gap_pct and value_label columns to a gym table.
 
-    * priced gyms: out-of-fold prediction from metrics.json (honest, see above)
+    * priced gyms: out-of-fold prediction from metrics.json (see above)
     * gyms without a published price: prediction of the final model, shown
       as an estimate only
     * studios / martial arts (out of model scope), or gyms we know too
@@ -3311,14 +2938,14 @@ optimiser, the opening-hours parser, the price target and the badge rule.
 
 ### Gruppe: Config
 
-#### `.streamlit/config.toml` (4 Stellen, 59 Wörter)
+#### `.streamlit/config.toml` (4 Stellen, 53 Wörter)
 
-**`.streamlit/config.toml:1–3`** · Kat. 6 · 28 Wörter · Kommentar
+**`.streamlit/config.toml:1–3`** · Kat. 6 · 22 Wörter · Kommentar
 
 - Markierung: redundant mit `utils/constants.py` Z. 156–159
 
 ````text
-# Light, calm theme (layout reworked with Claude on 2026-12-08).
+# Light, calm theme.
 # Same colours as THEME in utils/constants.py: light grey page, white cards,
 # dark green-black text and one dark lake-blue accent.
 ````
@@ -3359,74 +2986,51 @@ toolbarMode = "minimal"   # no Deploy button or developer menu
 
 ## AI-note-Header im Überblick
 
-**Kursregel: bleibt erhalten, höchstens straffen nach Rücksprache.** Die einzelnen Header stehen oben bei den Dateien (Kat. 2). Hier nur die Formate:
+**Kursregel: bleibt erhalten, höchstens straffen nach Rücksprache.** Nach Rücksprache (Aufgabe 3) sind nur die Zeilen zur Layout-Historie („Layout reworked with Claude … 2026-12-08“) entfernt; die AI-note-Zeilen selbst bleiben, obwohl die Offenlegung im Code laut Uni nicht mehr verlangt ist.
 
 | Format der Zeile | Dateien |
 |---|---|
 | `# AI note: code drafted with Claude (Anthropic, claude.ai)` + `# from our project proposal and prompts.` | `views/0_Home.py`, `views/1_Find_a_Gym.py`, `views/2_Gym_Details.py`, `views/3_Compare.py`, `views/4_Add_a_Price.py`, `utils/charts.py`, `utils/cost_optimizer.py`, `utils/geo.py` (mit Datum „4-6 Dec 2026“), `utils/ui.py`, `data/osm_api.py`, `data/transport_api.py`, `ml/features.py`, `ml/price_model.py`, `tests/test_core.py` (14) |
-| `# Built with Claude (Anthropic) AI assistance during development` (unter „Sources:“) | `app.py` (Tippfehler „Build“ bei W19 behoben), `data/db.py`, `utils/constants.py`, `utils/scoring.py` (4) |
-| kein Header | `data/__init__.py`, `ml/__init__.py`, `utils/__init__.py` (je ein Docstring mit einer Zeile) |
-| Zusatzzeilen „Layout reworked with Claude (Anthropic) on 2026-12-08: …“ | alle fünf `views/`, `utils/ui.py`, `utils/charts.py`; in `utils/constants.py` und `.streamlit/config.toml` als Kurzvariante |
+| `# Built with Claude (Anthropic) AI assistance during development` (unter „Sources:“) | `app.py`, `data/db.py`, `utils/constants.py`, `utils/scoring.py` (4) |
+| kein Header | `data/__init__.py`, `ml/__init__.py`, `utils/__init__.py` (je ein einzeiliger Docstring) |
 
-Summe Kat. 2: 18 Header, 537 Wörter. Längster Header: `utils/ui.py` (57 Wörter), dann `utils/charts.py` und `utils/constants.py` (je 48), `views/0_Home.py` (45). In `utils/charts.py` wurde bei W21 nur die falsche Sources-Zeile zu den Kartenkacheln korrigiert; die AI-note-Zeilen sind unverändert.
+Summe Kat. 2: 18 Header, 379 Wörter (vorher 537).
 
-## Größte Kürzungskandidaten (nach Wortzahl und Redundanz)
+## Umsetzung Aufgabe 3: was gekürzt wurde
 
-Wörter = Summe der beteiligten Stellen laut Inventar. „Kern“ = die Stelle, die bei einer Zusammenlegung am ehesten bleibt (nur Hinweis, keine Entscheidung).
+Commit `3ca0d90`. Abgabe = Code + `README.md` (+ `static/README.md` für die Bildlizenz). `docs/video_brief.md` und `docs/video_script.md` sind Team-Notizen fürs Video und gehören nicht ins Canvas-Zip (steht so in `docs/video_brief.md` unter „Before uploading“).
 
-| # | Kandidat | Stellen | Wörter | Warum |
-|---:|---|---|---:|---|
-| 1 | **Zwei Shotlists für das Video** | `docs/video_script.md:1–20` (617), `docs/video_brief.md:23–37` (439) | 1'056 | Gleicher Ablauf zweimal, mit abweichenden Zeiten (Ziel 3:50 vs. 4:00; Demo 0:50–2:30 vs. 0:50–2:10; auf Wunsch so belassen). Einzelstelle `video_script.md` ist die längste im Repo. |
-| 2 | **Modellbeschreibung fünffach** | README `106–134` (336), about_and_model `52–61` (110), `63–75` (121), `77–96` (278), `ml/price_model.py:1–30` (228) | 1'073 | Ziel, Features, Daten, GroupKFold-Begründung und dieselbe Ergebnistabelle stehen in README und about_and_model; Evaluation zusätzlich im Modul-Docstring. |
-| 3 | **GenAI-Erklärung dreifach** | `docs/contributions_and_ai.md:22–51` (359), about_and_model `113–123` (117), README `145–154` (91) | 567 | Gleiche Aussagen (Datenerfassung mit Claude, Code-Drafts, „no price was invented“, Reflexion zur Evaluation). |
-| 4 | **Datenquellen doppelt** | about_and_model `31–50` (292), README `83–93` (159) | 451 | Zwei Quellentabellen mit gleichem Inhalt; about_and_model zusätzlich „Known gaps“. |
-| 5 | **Problemstellung fünffach** | `app.py:1–18` (149), `views/0_Home.py:1–16` (138), `docs/proposal.md:7–10` (134), README `1–15` (114), about_and_model `8–15` (80) | 615 | Der Problem-Absatz in `app.py` und `views/0_Home.py` ist fast wortgleich; ein Entry-Point-Docstring braucht ihn nicht. |
-| 6 | **Q&A-Liste im Video-Brief** | `docs/video_brief.md:53–79` | 358 | Lang (die zwei sachlichen Fehler W6, W20 sind behoben). |
-| 7 | **Proposal** (nur falls das Team es nicht als Originaldokument belassen will) | `docs/proposal.md` gesamt, größte Stelle §3 `23–48` (405) | 1'267 | Historisch und an vielen Stellen überholt; README „what changed“ deckt die Abweichungen ab. |
-| 8 | **Home-Seite: vier Erklärtexte übereinander** | `views/0_Home.py` Header `44–47` (49), Notiz `50–60` (56), Stat-Tiles `62–66` (23), Expander `154–168` (130) | 258 | Dieselbe Botschaft (Preise von Gym-Websites, mit Quelle, AI-gestützt) dreimal auf einer Seite; Werbeton in Header und Notiz. |
-| 9 | **Kostenregel dreifach** | README `95–104` (135), about_and_model `17–29` (119), `utils/cost_optimizer.py:31–41` (104) | 358 | Sign-up-Fee-Regel und User-Preis-Regel jeweils vollständig erklärt. |
-| 10 | **Contribution-Matrix doppelt** | `docs/contributions_and_ai.md:1–20` (178), about_and_model `98–111` (100) | 278 | Zwei Matrizen mit unterschiedlicher Struktur (eine mit Platzhaltern [Name], eine mit ✅). |
-| 11 | **README „How the app is organised“** | README `50–81` | 218 | Dateibaum mit Beschreibungen, die die Modul-Docstrings wiederholen. |
-| 12 | **Value-Badge-Vorbehalt dreifach** | `views/2_Gym_Details.py:110–116` (73), `utils/constants.py:128–132` (60), about_and_model „Honest reading“ (anteilig) | 133+ | Gleiche Aussage „Hint, not a verdict“; die UI-Caption ist mit 73 Wörtern der längste sichtbare Einzeltext nach dem Home-Expander. |
-| 13 | **Lange Modul-Docstrings in `data/`** | `data/db.py:1–15` (104), `data/osm_api.py:1–11` (92), `data/transport_api.py:1–11` (74) | 270 | Tabellenliste in db.py steht auch in README/about_and_model; osm_api erklärt Server-Fallback ausführlich. |
-| 14 | **Bug-Historie in Kommentaren/Docstrings** | `utils/ui.py:315–321` (65), `views/3_Compare.py:32–36` (64), `views/2_Gym_Details.py:65–66` (26), `data/db.py:56–61` (35) | 190 | Erklären, welcher frühere Fehler behoben wurde, statt was der Code tut. |
-| 15 | **Layout-Historie in AI-Headern und Find-Docstring** | Zusatzzeilen in 7 Headern, `views/1_Find_a_Gym.py:1–9` (69) | ~150 | Header: Kursregel, nur nach Rücksprache. |
+| Vorher | Nachher |
+|---|---|
+| 12'580 Wörter in 261 Stellen | **9'864 Wörter in 243 Stellen** (−2'716, −22 %) |
+| 7 Markdown-Dateien (README, about_and_model, contributions_and_ai, proposal, video_brief, video_script, static/README) | 4 (README, video_brief, video_script, static/README) |
+| README 1'480 + about_and_model 1'276 + contributions_and_ai 537 + proposal 1'267 Wörter | README 1'924 Wörter (enthält alles Relevante der drei gelöschten Dateien) |
+| Kat. 2 (AI-Header) 537 Wörter | 379 Wörter |
 
-Zusätzlich auffällig: „honest“/„Honest“ kommt 17-mal vor (README 2, about_and_model 3, contributions 3, proposal 2, video_brief 2, video_script 1, `ml/price_model.py` 2, `utils/constants.py` 1, `views/2_Gym_Details.py` 1, sichtbar in der App als „Honest accuracy:“).
+### Status der Kürzungskandidaten
 
-## Inhaltliche Widersprüche: Status nach den Korrekturen
+| # | Kandidat | Status |
+|---:|---|---|
+| 1 | Zwei Shotlists fürs Video | **offen, bewusst belassen** (Team-Notizen, nicht Teil der Abgabe) |
+| 2 | Modellbeschreibung fünffach | **erledigt:** eine Fassung im README-Abschnitt „The machine-learning model“ (Ziel, Features, Daten, Validierung, Tabelle, „How to read the results“); `about_and_model.md` gelöscht. Der Docstring von `ml/price_model.py` bleibt als Code-Kommentar (Kriterium 6). |
+| 3 | GenAI-Erklärung dreifach | **erledigt:** ein kurzer Abschnitt „Use of AI“ in der README; die beiden anderen Fassungen mit den Dateien gelöscht. |
+| 4 | Datenquellen doppelt | **erledigt:** eine Tabelle in der README, ergänzt um Chain-Studio-Listen, Nominatim, OSM-Bereinigung und „Known gaps“. |
+| 5 | Problemstellung fünffach | **erledigt:** bleibt in README und auf der Home-Seite; `app.py`-Docstring verweist auf die README, Problem-Block im `views/0_Home.py`-Docstring entfernt. |
+| 6 | Q&A-Liste im Video-Brief | offen (Team-Notiz) |
+| 7 | Proposal | **erledigt:** `docs/proposal.md` gelöscht, README-Abschnitt „Proposal and what changed since“ entfernt. |
+| 8 | Home-Seite: vier Erklärtexte | offen (Werbeton gehört zu Aufgabe 2, Layout/Werbesprache) |
+| 9 | Kostenregel dreifach | **teilweise:** jetzt nur noch README + Docstring `access_options` (bleibt als Code-Kommentar). |
+| 10 | Contribution-Matrix doppelt | **erledigt:** eine Matrix in der README (Platzhalter „[Name]“ noch ausfüllen). |
+| 11 | README „How the app is organised“ | offen, bewusst belassen (Orientierung für die Dozenten) |
+| 12 | Value-Badge-Vorbehalt | **teilweise:** über about_and_model weggefallen; UI-Caption und `constants.py`-Kommentar bleiben (Nutzer bzw. Code). |
+| 13 | Lange Modul-Docstrings in `data/` | offen, bewusst belassen (gut kommentierter Code) |
+| 14 | Bug-Historie in Kommentaren | **erledigt:** in `utils/ui.py` (`trip_widget`) und `views/2_Gym_Details.py` auf das „Warum“ reduziert; der Compare-Kommentar erklärt ein Streamlit-Verhalten und bleibt. |
+| 15 | Layout-Historie | **erledigt:** Zeilen in 6 Headern (die siebte, `views/0_Home.py`, hatte Fabian schon entfernt), `utils/constants.py` (Header und THEME-Kommentar), `.streamlit/config.toml`. |
+| – | „honest“ (17×) | **erledigt:** 0 Vorkommen in Code und README; in den Video-Notizen durch „realistic“ bzw. „overstates the accuracy“ ersetzt. |
+| – | Änderungshistorie allgemein | **erledigt:** „reworked on 8 Dec“, 3-Städte-Geschichte, „the seven cities added then“, „used to be on the About page“ usw. entfernt. Die Notizen zum Entwicklungsprozess stehen jetzt in `docs/video_brief.md` („Notes for the reflection on the development process“) für die Reflexion im Video. **Erhebungsdaten** der Preise (4 und 6 Dec 2026) bleiben als Quellenangabe. |
 
-Ursprünglich 26 Widersprüche (Prüfung gegen `data/gyms_prices.csv` und `ml/metrics.json`). Korrigiert in Commit `5b51e0d`. Nur Texte, Kommentare und Docstrings wurden geändert, keine Berechnung und kein Modell: `ml/model.pkl` und `ml/metrics.json` sind unverändert, alle 12 Tests laufen durch, alle fünf Seiten laufen im Streamlit-AppTest ohne Exception.
+## Widersprüche W1–W26
 
-| # | Thema | Status | Was geändert wurde |
-|---:|---|---|---|
-| W1 | Gyms ohne Preis | behoben | `docs/about_and_model.md`: „85“ → „83 gyms publish no price“. |
-| W2 | `*_known` als Modell-Feature | behoben | README und `docs/about_and_model.md` sagen jetzt, dass das Modell „unbekannt“ als 0 behandelt und nur die App den Unterschied (✓/✗/?) zeigt. Code unverändert. |
-| W3 | Warum der Abstand zur Baseline schrumpfte | behoben | Entschieden für die Begründung aus `docs/about_and_model.md` (Studios bekannter Ketten), weil die Daten sie stützen: 76 der 83 neuen Trainingszeilen aus den sieben neuen Städten gehören zu Marken, die schon in Zürich/Bern/St. Gallen vorkamen, nur 6 neue Marken. README entsprechend angepasst. |
-| W4 | „hand-collected“ vs. „collected with AI assistance“ | behoben (Code) | Überall im Code auf „collected with AI assistance“: `data/db.py` (2×), `data/osm_api.py`, `utils/constants.py`, `views/4_Add_a_Price.py`. **Nicht geändert:** `docs/proposal.md` (Entwurf vom 4 Dec, beschreibt den damals geplanten Ablauf „built by hand“ durch das Team; eine Änderung würde das historische Dokument verfälschen). |
-| W5 | Herkunft des fairen Preises | behoben | `views/2_Gym_Details.py`: letzter Satz der Caption gilt jetzt ausdrücklich nur „For gyms with a published price“. |
-| W6 | Kieser und „ohne freie Gewichte“ | behoben | `docs/video_brief.md`: Frage lautet „gyms not known to have free weights“, Antwort „Of the 12 such gyms in the training data, 10 are Kieser Training“. |
-| W7 | Anzahl Gyms mit Jahrespreis | behoben | `ml/features.py`: „61“ → „126 gyms“. |
-| W8 | Pool | behoben | `ml/features.py`: „only 1 gym“ → „only 7 gyms in the training data“ (8 in der ganzen CSV, 7 davon in den Trainingsdaten). |
-| W9 | Datenumfang im Modell-Kommentar | behoben | `ml/price_model.py`: „~70 rows“ → „~160 rows“. |
-| W10 | About-Seite | behoben | `data/db.py`: „Row counts for the Home and Add a price pages.“; `ml/features.py`: Kommentar beschreibt die Gruppierung jetzt über die Vorverarbeitung. |
-| W11 | Toter Verweis `gyms_raw_NOTES` | behoben | Verweise entfernt in `docs/about_and_model.md`, `ml/features.py`, `utils/constants.py`. |
-| W12 | Kursname | behoben | Footer in `utils/ui.py`: „HSG Fundamentals and Methods of Computer Science“ wie in der README. |
-| W13 | Name des Modell-Abschnitts | behoben | „Data & model“ → „What TrainAway knows right now“ in README, `docs/video_brief.md`, `docs/video_script.md`, Kommentar in `views/4_Add_a_Price.py`. |
-| W14 | Compare-Button | behoben | „+ Compare“ → „Compare“ in `views/3_Compare.py` (Docstring, Kommentar, Info-Text) und `docs/video_script.md`. |
-| W15 | Find-Docstring | behoben | `views/1_Find_a_Gym.py`: „List \| Map \| Table tabs“, Datums- und „light cards“-Angabe entfernt. |
-| W16 | Home-Hero | behoben | `docs/video_brief.md`: „hero“ → „header card“. |
-| W17 | Zeitplan des Videos | **bewusst belassen** | Auf Wunsch keine Änderung an den Zeitplänen in `docs/video_brief.md` und `docs/video_script.md`. |
-| W18 | Owner in Datei-Headern | behoben | README, Requirement 6: „File headers (purpose, AI note, sources)“. |
-| W19 | „Jede Datei hat eine AI note“ | behoben | README und `docs/contributions_and_ai.md` nennen die Ausnahme (leere `__init__.py`). In `app.py` den Tippfehler „Build“ → „Built“ korrigiert. Das Format der vier „Built with“-Header bleibt (Kursregel). |
-| W20 | Rolle von Value und Facilities im Ranking | behoben | `utils/constants.py`: „value for money counts least“ statt „tie-breaker“; `docs/video_brief.md`: Facilities filtern, der Rest wird nach Kosten, Reisezeit und Value gerankt. |
-| W21 | Kartenkacheln | behoben | Sources-Zeile im Header von `utils/charts.py`: `go.Scattermap`, Kacheln von CARTO auf OpenStreetMap-Daten. AI-note-Zeilen unverändert. |
-| W22 | Hintergrundfoto | behoben | `static/README.md`: Empfehlung ohne „sky, mountains, fog“. |
-| W23 | Anzahl Modelle | behoben | `ml/price_model.py`: „two candidate ML models …; the baseline is computed separately“. Damit passen „three models“ (Spinner, Video-Brief) und der Docstring zusammen. |
-| W24 | Umfang des eigenen Datensatzes | behoben | `data/osm_api.py`: „Our dataset (collected with AI assistance) lists 248 gyms.“ |
-| W25 | Inhalt von `docs/` | behoben | README-Dateibaum listet proposal, Hintergrund zu Projekt und Modell, Video-Brief und -Skript, Matrix und Declaration, Screenshots (`docs/review/` absichtlich nicht, wird vor dem Merge gelöscht). |
-| W26 | Dünne Städte | behoben | README: „Lugano (2 gyms in the training data)“; `docs/about_and_model.md`: „Lugano (6 gyms in total)“. |
+Behoben in Commit `5b51e0d` (W17, die Video-Zeitpläne, bewusst belassen). Die Detailtabelle aus der vorherigen Fassung dieses Dokuments bezog sich zum Teil auf die inzwischen gelöschten Dateien `docs/about_and_model.md`, `docs/contributions_and_ai.md` und `docs/proposal.md`; sie steht in der Git-Historie (Commit `2665360`). Die geprüften Zahlen (248 / 165 / 163 Gyms, 157 Trainingszeilen, 32 Marken, MAE-Tabelle, 3 % bzw. 43 %, Ablation, Koeffizienten, Importances) sind in der neuen README unverändert übernommen.
 
-**Weiterhin konsistent** (unverändert geprüft): 248 Gyms / 165 mit Preis / 163 mit Monats- oder Jahrespreis; 157 Trainingszeilen, 32 Marken; MAE-Tabelle (21.0 / 20.3 / 21.6 und 19.4 / 14.6 / 11.1) und R²; „about 3 % better“ (3.2 %); „Random Forest 43 % better“ (42.7 %); Ablation ohne `is_chain` (20.5 / 20.9); Koeffizienten (−31 / −15 / −8) und Importances (0.40 / 0.12 / 0.10 / 0.09 / 0.08); „all 11 Activ Fitness studios in Zurich“; „12 tests“; „about 60 %“ unbekannt bei Sauna/Pool (62 % / 65 %); Erhebungsdaten 4 und 6 Dec 2026; „Thu 10 Dec 2026“ ist ein Donnerstag.
-
-**Offen geblieben (keine W-Nummer, nur Markierung im Inventar):** Nominatim fehlt in der README-Quellentabelle; Platzhalter „[Name]“ in `docs/contributions_and_ai.md`; `docs/proposal.md` als historisches Dokument insgesamt.
+**Noch offen (Markierungen im Inventar):** Platzhalter „[Name]“ in der Contribution-Matrix der README; Emoji im README-Titel; Werbeton auf der Home-Seite (Aufgabe 2).
