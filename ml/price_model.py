@@ -29,7 +29,7 @@ Evaluation
 Run from the project root:  python -m ml.price_model
 """
 
-# AI note: code drafted with Claude (Anthropic, claude.ai), 4-6 Dec 2026,
+# AI note: code drafted with Claude (Anthropic, claude.ai)
 # from our project proposal and prompts.
 # Sources:
 # scikit-learn docs: Pipeline/ColumnTransformer
