@@ -6,12 +6,11 @@ If you wonder "why 15 %?" or "why these cities?", the answer is in a
 comment next to the value.
 """
 
-# AI note: code drafted with Claude (Anthropic, claude.ai), 4-6 Dec 2026,
-# from our project proposal and prompts.
 # Sources:
 # Coordinates of the main stations come from transport.opendata.ch
 # (/v1/locations), checked on 4 Dec 2026 (Zurich, Bern, St. Gallen) and
 # 6 Dec 2026 (the seven cities added then).
+# Built with Claude (Anthropic) AI assistance during development
 
 from pathlib import Path
 
