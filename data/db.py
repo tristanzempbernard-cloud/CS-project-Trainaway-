@@ -14,11 +14,10 @@ Tables
 The file trainaway.db is created automatically on first start.
 """
 
-# AI note: code drafted with Claude (Anthropic, claude.ai), 4-6 Dec 2026,
-# from our project proposal and prompts.
 # Sources:
 # sqlite3 usage follows the course unit "Databases" (FCS-BWL-07) and
 # https://docs.python.org/3/library/sqlite3.html
+# Built with Claude (Anthropic) AI assistance during development
 
 import hashlib
 import json
@@ -60,6 +59,7 @@ def get_conn() -> Iterator[sqlite3.Connection]:
     closed even if an error happens halfway, which avoids "database is
     locked" errors on Streamlit Cloud.
     """
+    #timeout = 10: wait up to 10s if another user is writing at the same moment
     conn = sqlite3.connect(DB_PATH, timeout=10)
     try:
         yield conn
