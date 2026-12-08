@@ -32,7 +32,8 @@ responsible for each area.
 3. **Documentation.** README, this file and the video script were drafted with Claude and edited by the team.
 4. **Layout rework (8 Dec 2026).** After review, Claude reworked the look of the app: light theme,
    a menu bar with rounded menu items, a white header card on every page, stat tiles, result cards in a
-   3-column grid, one dark blue accent colour, Inter as the only font, light charts and map. Files:
+   3-column grid, one dark blue accent colour, Inter as the only font, light charts and map, and an
+   optional background photo (any picture placed in `static/`). Files:
    `.streamlit/config.toml`, `utils/ui.py`, `utils/charts.py`, `utils/constants.py` (colours only) and
    the layout code in `views/`. No change to data, calculations or the model. The AI notes of these
    files say so as well.
