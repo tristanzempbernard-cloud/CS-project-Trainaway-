@@ -6,7 +6,7 @@ model's fair price with the value badge, facilities, opening hours, the
 source of the price, and prices submitted by other users.
 """
 
-# AI note: code drafted with Claude (Anthropic, claude.ai), 4-6 Dec 2026,
+# AI note: code drafted with Claude (Anthropic, claude.ai)
 # from our project proposal and prompts.
 
 import pandas as pd
