@@ -10,7 +10,7 @@ return None and the caller falls back to an estimate (utils/geo.py), so the
 app never crashes because of the network.
 """
 
-# AI note: code drafted with Claude (Anthropic, claude.ai), 4-6 Dec 2026,
+# AI note: code drafted with Claude (Anthropic, claude.ai)
 # from our project proposal and prompts.
 # Sources:
 # API documentation: https://transport.opendata.ch/docs.html
