@@ -5,7 +5,7 @@ Entry point of the Streamlit app. Run it with:   streamlit run app.py
 This file only defines the navigation (which pages exist, their titles and
 icons) and then runs the page the user selected. Each page is a file in
 views/ and contains only display code; the logic lives in data/, ml/ and
-utils/ (same separation as the previous year's project we studied).
+utils/.
 
 Problem
     Travellers, exchange students and interns staying a few days or weeks in

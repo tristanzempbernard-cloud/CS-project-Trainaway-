@@ -1,6 +1,6 @@
 # Main Proposal: TrainAway, a gym finder for travellers in Switzerland
 
-*Draft, 4 Dec 2026. Written in the same format as the example proposal, followed by a mapping to the 8 graded requirements and an app structure modelled on last year's project.*
+*Draft, 4 Dec 2026. Followed by a mapping to the 8 graded requirements and a proposed app structure.*
 
 ---
 
@@ -24,7 +24,7 @@
 
 **ML part: a "fair price" model (supervised regression with real labels)**
 
-- **Target (y):** the gym's **monthly membership price** in CHF. This is a real, published number, so the labels are not invented by our own rules (last year's group's weak point). The day-pass price could be used as a second target where enough gyms publish one.
+- **Target (y):** the gym's **monthly membership price** in CHF. This is a real, published number, so the labels are not invented by our own rules. The day-pass price could be used as a second target where enough gyms publish one.
 - **Features (X):**
   - Facilities: number of facilities, and flags for pool, sauna, classes, climbing, 24/7 access.
   - Opening hours per week (from OSM or the gym's website).
@@ -63,11 +63,11 @@
 | 3 | Visualisation | Map of gyms coloured by value score; bar chart of total cost per access option; "real vs. fair price" scatter plot; feature-importance chart; model vs. baseline error chart |
 | 4 | User interaction | Inputs for location, stay length, sessions, required facilities and budget; compare 2–3 gyms; a form to **add a gym price you found** (adds data to the database) |
 | 5 | Own ML model | Fair-price regression: Ridge and Random Forest vs. a city-average baseline, with cross-validation, real labels, and metrics shown in the app |
-| 6 | Comments | Last year's style: a file header (purpose, owner, AI note), docstrings, "why" comments, inline source citations |
+| 6 | Comments | A file header (purpose, owner, AI note), docstrings, "why" comments, inline source citations |
 | 7 | Contributions | An owner per module and a contribution matrix on the About page and in the video, plus a slide reflecting on GenAI use |
 | 8 | 4-minute video | Problem (30 s), demo of one traveller's journey (2 min), model vs. baseline (40 s), team and AI use (30 s). Own voice-over |
 
-## App structure (modelled on last year's project, smaller)
+## App structure
 
 ```
 trainaway/

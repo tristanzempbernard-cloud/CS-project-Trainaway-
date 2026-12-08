@@ -1,6 +1,6 @@
 """Find page: the user describes their stay and gets a ranked list + map.
 
-Layout (simplified on 6 Dec, inspired by last year's project): a short form
+Layout (simplified on 6 Dec): a short form
 with the basics and one big "Find my gym" button; budget, travel time and
 estimates sit under "More filters". Results use the full width, with
 List | Map tabs, and light cards that open the details page.

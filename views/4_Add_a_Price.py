@@ -77,8 +77,8 @@ else:
                  hide_index=True, width="stretch")
 
 
-# Data & model: what the app knows, and a retrain button (like last year's
-# "Model operations" panel, without a data-fetch button: prices are hand-collected)
+# Data & model: what the app knows, and a retrain button (no data-fetch
+# button: prices are hand-collected)
 section("What TrainAway knows right now",
         "Retrain the fair-price model after users have added prices for gyms that publish none.")
 stats = db_stats()
