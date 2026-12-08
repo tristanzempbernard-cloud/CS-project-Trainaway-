@@ -91,6 +91,13 @@ a[data-testid="stTopNavLink"][aria-current="page"] [data-testid="stIconMaterial"
 }
 .ta-note b { color: var(--ta-text); }
 
+/* Captions (st.caption) sit on the page, partly over the background photo:
+   use the darker caption colour instead of Streamlit's light grey
+   (Streamlit also makes captions 40 % transparent; undo that). */
+[data-testid="stCaptionContainer"] { opacity: 1 !important; }
+[data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p {
+    color: var(--ta-text-caption) !important;
+}
 /* Section titles (### in section()) */
 h3 { font-size: 1.45rem !important; font-weight: 700 !important; }
 

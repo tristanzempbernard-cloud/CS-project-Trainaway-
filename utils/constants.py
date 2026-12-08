@@ -162,6 +162,9 @@ THEME = {
     "surface": "#FFFFFF",      # cards, header, tiles
     "text": "#14201C",         # main text
     "text_muted": "#6B756F",   # captions, sub-lines (4.5:1 on the page background)
+    # Captions that sit right on the page (over the background photo): darker,
+    # so they stay readable on light parts of the photo (8:1 on white).
+    "text_caption": "#3E4A44",
     "border": "#E4E8E4",       # hairlines around cards and under the menu
     # Accent: dark lake blue. Buttons, active menu item, highlighted bars.
     # 10.3:1 contrast with white text (WCAG AAA).
