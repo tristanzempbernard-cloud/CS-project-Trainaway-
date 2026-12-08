@@ -17,10 +17,9 @@ Problem
     price fair for what it offers?"
 """
 
-# AI note: code drafted with Claude (Anthropic, claude.ai), 4-6 Dec 2026,
-# from our project proposal and prompts.
 # Sources:
 # st.navigation: https://docs.streamlit.io/develop/api-reference/navigation/st.navigation
+# Build with Claude (Anthropic) AI assistance during development
 
 import streamlit as st
 
@@ -29,8 +28,7 @@ pages = [
     st.Page("views/1_Find_a_Gym.py", title="Find a gym", icon=":material/search:"),
     st.Page("views/3_Compare.py", title="Compare", icon=":material/compare_arrows:"),
     st.Page("views/4_Add_a_Price.py", title="Add a price", icon=":material/add_circle:"),
-    # Not in the menu on purpose (like last year's Trail Detail page): it opens
-    # from a gym card, so the user never lands on an empty details page.
+    # hidden = not in the menu; you only reach it by clicking "Details" on a gym
     st.Page("views/2_Gym_Details.py", title="Gym details", icon=":material/fitness_center:",
             visibility="hidden"),
 ]
