@@ -94,7 +94,7 @@ def _mae(m: dict | None) -> tuple[float, float] | None:
 mae = _mae(metrics)
 stat_tiles([
     (str(stats["gyms"]), "gyms in the database"),
-    (str(stats["priced_gyms"]), "with a published price"),
+    (str(stats["priced_gyms"]), "with a monthly or annual price"),
     (str(stats["user_prices"]), "user-submitted prices"),
     ("trained" if metrics else "missing",
      f"model · ±{mae[0]:.0f} CHF vs ±{mae[1]:.0f} baseline" if mae else "model"),

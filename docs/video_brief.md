@@ -38,7 +38,7 @@ The longer voice-over text is in `docs/video_script.md`.
 
 ## Key numbers to say
 
-- 248 gyms, 10 cities, 163 with a published price. The model learns from 157 gyms of 32 brands.
+- 248 gyms, 10 cities, 165 with a published price (163 with a monthly or annual price). The model learns from 157 gyms of 32 brands.
 - Three models: a city-average baseline, Ridge regression and a Random Forest.
 - **Test on brands the model has never seen** (GroupKFold by brand): Ridge has a mean absolute error (MAE) of **20.3 CHF/month vs 21.0** for the baseline, about **3 % better**. The fair price is a rough hint, about ±20 CHF/month.
 - On a normal random split, Ridge reaches MAE 14.6 and the Random Forest 11.1. That looks better, but it is not honest (see Q&A).

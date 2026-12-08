@@ -17,7 +17,7 @@ in different formats. TrainAway answers two questions:
 ## Proposal and what changed since
 
 The original proposal (4 Dec 2026) is in [`docs/proposal.md`](docs/proposal.md). What changed:
-- **Scope:** 10 cities instead of 2–3 (248 gyms, 163 with a price).
+- **Scope:** 10 cities instead of 2–3 (248 gyms; 165 publish a price, 163 of them a monthly or annual price).
 - **Model:** the proposal's "number of facilities" feature was replaced by the individual facility
   flags (it is their sum), and each flag now has three states (yes / no / unknown).
 - **Evaluation:** grouped cross-validation by brand was added as the main test, because chains
@@ -60,7 +60,7 @@ views/
   3_Compare.py          2–3 gyms side by side
   4_Add_a_Price.py      add a price (writes to SQLite) + "Data & model" panel with retrain
 data/
-  gyms_prices.csv       248 hand-collected gyms in 10 cities (source URL + date per row)
+  gyms_prices.csv       248 gyms in 10 cities, collected with AI assistance, sample spot-checked against source URLs (source URL + date per row)
   db.py                 ALL SQL: tables gyms, user_prices, api_cache, meta
   transport_api.py      transport.opendata.ch: place search + travel times (cached, fallback)
   osm_api.py            OpenStreetMap Overpass: other gyms nearby (cached, fallback)
@@ -83,7 +83,7 @@ docs/                   video script, contribution matrix and GenAI declaration
 
 | Source | Used for | Notes |
 |---|---|---|
-| Gym websites and chain studio lists (hand-collected, 4 and 6 Dec 2026) | Prices (day pass, 10-entry, 1 month, 12-month contract, annual, sign-up fee), facilities | 165 of 248 gyms publish a price. Source URL per row. **Collected with AI assistance** (see below). Facilities: 1 = gym says yes, 0 = not in the gym's own list, blank = unknown. |
+| Gym websites and chain studio lists (collected with AI assistance, sample spot-checked against source URLs, 4 and 6 Dec 2026) | Prices (day pass, 10-entry, 1 month, 12-month contract, annual, sign-up fee), facilities | 165 of 248 gyms publish a price, 163 of them a monthly or annual price (2 publish only a day pass). Source URL per row. **Collected with AI assistance** (see below). Facilities: 1 = gym says yes, 0 = not in the gym's own list, blank = unknown. |
 | [OpenStreetMap](https://www.openstreetmap.org) via [Overpass API](https://wiki.openstreetmap.org/wiki/Overpass_API) | Gym list (`leisure=fitness_centre`), coordinates, opening hours; extra gyms on the map | Free, no key. © OpenStreetMap contributors (ODbL). |
 | [transport.opendata.ch](https://transport.opendata.ch/docs.html) | Place search, public-transport travel times | Free, no key. Tested live on 4 Dec 2026. |
 | SQLite | Gyms, user-submitted prices, API cache | `data/db.py` |

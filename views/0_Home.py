@@ -67,7 +67,7 @@ calculator we'd want to use ourselves.
 
 stat_tiles([
     (str(stats["gyms"]), "gyms in the 10 biggest Swiss cities"),
-    (str(stats["priced_gyms"]), "with a published price, checked by hand"),
+    (str(stats["priced_gyms"]), "with a monthly or annual price, collected with AI assistance and spot-checked"),
     (str(stats["user_prices"]), "prices added by users"),
 ])
 
@@ -159,7 +159,8 @@ with st.expander("How TrainAway works"):
     st.markdown(
         f"""
 - **Data:** {stats['gyms']} gyms from OpenStreetMap and the chains' own studio lists, with prices
-  and facilities checked by hand on each gym's website (source link saved for every gym),
+  and facilities collected with AI assistance from each gym's website (source link saved for every
+  gym, a sample spot-checked against the source URLs),
   stored in a SQLite database.
 - **APIs:** live public-transport times from *transport.opendata.ch*; extra gyms from
   OpenStreetMap's *Overpass* API. If an API is down, TrainAway uses cached answers or estimates.

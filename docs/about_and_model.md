@@ -30,13 +30,13 @@ in line with comparable gyms.
 
 ## Data and APIs
 
-- **Gyms:** 248 in ten cities. **With a published price:** 163.
+- **Gyms:** 248 in ten cities. **With a published price:** 165, of which 163 publish a monthly or annual price (2 publish only a day pass).
 
 | Source | What we use it for | How |
 |---|---|---|
 | **OpenStreetMap / Overpass API** | List of gyms (`leisure=fitness_centre`) with coordinates and opening hours; extra gyms on the map | Gym list pulled once and cleaned (yoga, pilates, physio, dojo removed); live query on the Find page, cached 7 days |
 | **Chains' own studio lists** | Gyms missing in OSM (Activ Fitness, PureGym, update, EVO, NonStop, Fitnesspark, Let's Go) | Read from each chain's website; studios that are not open yet were left out |
-| **Gym websites** (hand-collected) | Day-pass, 10-entry, monthly, contract and annual prices; facilities | Zürich, Bern, St. Gallen on 4 Dec 2026; the other 7 cities and a facility re-check of every chain studio on 6 Dec 2026. **Source URL saved for every price** (`data/gyms_prices.csv`) |
+| **Gym websites** (collected with AI assistance, sample spot-checked against source URLs) | Day-pass, 10-entry, monthly, contract and annual prices; facilities | Zürich, Bern, St. Gallen on 4 Dec 2026; the other 7 cities and a facility re-check of every chain studio on 6 Dec 2026. **Source URL saved for every price** (`data/gyms_prices.csv`) |
 | **Nominatim (OSM geocoder)** | Coordinates for chain studios that are not in OSM | Looked up once from the street address |
 | **transport.opendata.ch API** | Place search and real public-transport travel times | Live on demand, cached in SQLite; estimate from distance if unreachable |
 | **SQLite database** (`trainaway.db`) | Tables `gyms`, `user_prices`, `api_cache`, `meta` | All SQL in `data/db.py` |

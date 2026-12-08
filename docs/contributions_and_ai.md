@@ -7,7 +7,7 @@ responsible for each area.
 
 | Area | Files | Team member(s) | Team work | Claude (AI assistant) |
 |---|---|---|---|---|
-| Problem, proposal, scope | `README.md`, `guides/trainaway-proposal.md` | [Name] | Chose the idea and scope, final decisions | Feedback, proposal draft |
+| Problem, proposal, scope | `README.md`, `docs/proposal.md` | [Name] | Chose the idea and scope, final decisions | Feedback, proposal draft |
 | Data collection | `data/gyms_prices.csv` | [Name] | Defined what to collect, spot-checked rows against source URLs | Browsed gym websites, OpenStreetMap and local.ch and recorded prices with source URLs |
 | Database | `data/db.py` | [Name] | Reviewed schema, tested | Draft code |
 | APIs | `data/transport_api.py`, `data/osm_api.py` | [Name] | Reviewed, tested fallback | Draft code, live API test |
