@@ -13,7 +13,7 @@ responsible for each area.
 | APIs | `data/transport_api.py`, `data/osm_api.py` | [Name] | Reviewed, tested fallback | Draft code, live API test |
 | Cost optimiser & ranking | `utils/cost_optimizer.py`, `utils/scoring.py` | [Name] | Decided rules (contract = full year, ranking weights) | Draft code |
 | ML model | `ml/features.py`, `ml/price_model.py` | [Name] | Decided target, features, grouped CV, honest reporting | Draft code, explanations |
-| Pages & charts | `app.py`, `views/`, `utils/charts.py`, `utils/ui.py` | [Name] | Design, testing, wording | Draft code |
+| Pages & charts | `app.py`, `views/`, `utils/charts.py`, `utils/ui.py` | [Name] | Design, testing, wording | Draft code; layout rework on 2026-12-08 (light theme) |
 | Tests | `tests/test_core.py` | [Name] | Reviewed and ran | Draft tests |
 | Video | `docs/video_script.md` | [Name] | Script edits, recording, voice-over | Script draft |
 
@@ -30,6 +30,12 @@ responsible for each area.
    blanks for unknown values. A sample was spot-checked against the source URLs.
 2. **Code.** Claude drafted the code of every file. Each file has a short AI note at the top.
 3. **Documentation.** README, this file and the video script were drafted with Claude and edited by the team.
+4. **Layout rework (8 Dec 2026).** After review, Claude reworked the look of the app: light theme,
+   a menu bar with rounded menu items, a white header card on every page, stat tiles, result cards in a
+   3-column grid, one dark blue accent colour, Inter as the only font, light charts and map. Files:
+   `.streamlit/config.toml`, `utils/ui.py`, `utils/charts.py`, `utils/constants.py` (colours only) and
+   the layout code in `views/`. No change to data, calculations or the model. The AI notes of these
+   files say so as well.
 
 **What it was not used for:** choosing the project, inventing data, or inventing results. All model
 metrics are computed by the code from the real data and shown live in the app.

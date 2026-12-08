@@ -108,7 +108,7 @@ assistant (see below).
 | Database & APIs (`data/`) | ✅ review, testing | draft code |
 | Cost optimiser & ranking (`utils/`) | ✅ design decisions, testing | draft code |
 | ML model (`ml/`) | ✅ choice of target, features, evaluation | draft code, explanations |
-| Streamlit pages (`views/`, `app.py`), dark theme | ✅ design direction, testing | draft code and CSS |
+| Streamlit pages (`views/`, `app.py`), light theme | ✅ design direction, testing | draft code and CSS |
 | Documentation & video | ✅ script, recording, voice-over | script draft |
 
 ### Use of generative AI (declaration)
