@@ -19,7 +19,7 @@ import streamlit as st
 
 from data.db import apply_user_prices, community_monthly_prices, init_db, load_gyms
 from ml.price_model import add_fair_prices, evaluate_and_train, load_metrics, load_model
-from utils.constants import BADGE_STYLES, CITIES, FACILITIES, THEME
+from utils.constants import BADGE_STYLES, CITIES, FACILITIES, ROOT_DIR, THEME
 from utils.scoring import Trip
 
 # One accent colour, used sparingly (buttons, active menu item, highlights).
@@ -171,6 +171,32 @@ div[class*="st-key-ta-card"] h3 { margin-top: 0.2rem !important; }
 """
 
 
+# Optional background photo
+# Put ONE picture into static/ named background.jpg (or .jpeg / .png / .webp).
+# Streamlit serves that folder at app/static/ (enableStaticServing in
+# .streamlit/config.toml). A light veil in the page colour lies over the photo
+# so text, cards and charts stay readable. No file there = plain grey page.
+_BG_NAMES = ["background.jpg", "background.jpeg", "background.png", "background.webp"]
+_BG_VEIL = "rgba(246, 247, 248, 0.80), rgba(246, 247, 248, 0.94)"   # THEME["bg"], top -> bottom
+
+
+def _background_css() -> str:
+    """CSS for the background photo, or '' if static/ holds none."""
+    found = next((n for n in _BG_NAMES if (ROOT_DIR / "static" / n).is_file()), None)
+    if not found:
+        return ""
+    return f"""
+<style>
+.stApp {{
+    background: linear-gradient({_BG_VEIL}), url("app/static/{found}") center / cover fixed;
+}}
+[data-testid="stAppViewContainer"], [data-testid="stMain"] {{ background: transparent; }}
+/* Phones handle 'fixed' badly: let the photo scroll with the page there */
+@media (max-width: 640px) {{ .stApp {{ background-attachment: scroll; }} }}
+</style>
+"""
+
+
 def setup_page(title: str, icon: str = ":material/fitness_center:") -> None:
     """Page config + CSS + make sure the database and model exist.
 
@@ -178,7 +204,7 @@ def setup_page(title: str, icon: str = ":material/fitness_center:") -> None:
     """
     # Browser tab title + icon and use the full screen width
     st.set_page_config(page_title=f"{title} · TrainAway", page_icon=icon, layout="wide")
-    st.markdown(_CSS, unsafe_allow_html=True)
+    st.markdown(_CSS + _background_css(), unsafe_allow_html=True)
     _bootstrap()
 
 

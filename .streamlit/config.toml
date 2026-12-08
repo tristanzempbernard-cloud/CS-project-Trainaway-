@@ -24,6 +24,8 @@ chartCategoricalColors = ["#257DE0", "#F47230", "#00B894", "#F2A600", "#EE7FAC",
 
 [server]
 headless = true
+# Serves the static/ folder at app/static/ (used for the optional background photo).
+enableStaticServing = true
 
 [client]
 toolbarMode = "minimal"   # no Deploy button or developer menu
