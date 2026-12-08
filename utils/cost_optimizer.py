@@ -6,21 +6,21 @@ annual pass) we compute the TOTAL cost for the user's stay and pick the
 cheapest. Pure functions, no Streamlit, so they are easy to test.
 """
 
-# AI note: code drafted with Claude (Anthropic, claude.ai), 4-6 Dec 2026,
+# AI note: code drafted with Claude (Anthropic, claude.ai)
 # from our project proposal and prompts.
 
 import math
 
 import pandas as pd
 
-
+# turns a CSV cell into a number
 def _num(value) -> float | None:
     """Return value as float, or None for blanks/NaN (blank = not offered)."""
     if value is None or (isinstance(value, float) and math.isnan(value)) or pd.isna(value):
         return None
     return float(value)
 
-
+# Example: 21 days at 3 sessions a week -> 3 * 21 / 7 = 9 sessions
 def total_sessions(stay_days: int, sessions_per_week: float) -> int:
     """How many times the user will train during the stay (at least 1)."""
     return max(1, round(sessions_per_week * stay_days / 7))
