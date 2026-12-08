@@ -10,7 +10,7 @@ We therefore try two servers, cache answers in SQLite for 7 days, and fall
 back to an older cached answer (or nothing) if both fail.
 """
 
-# AI note: code drafted with Claude (Anthropic, claude.ai), 4-6 Dec 2026,
+# AI note: code drafted with Claude (Anthropic, claude.ai)
 # from our project proposal and prompts.
 # Sources:
 # Overpass QL: https://wiki.openstreetmap.org/wiki/Overpass_API/Overpass_QL
