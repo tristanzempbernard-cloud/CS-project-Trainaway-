@@ -29,10 +29,17 @@ page_header("Compare gyms side by side",
             f"staying near {trip.place_name}.")
 
 labels = {r.gym_id: f"{r.name} ({CITIES[r.city]['label']})" for r in gyms.itertuples()}
-chosen = st.multiselect("Choose 2 or 3 gyms", list(labels),
-                        default=[g for g in st.session_state["compare_ids"] if g in labels],
+# The widget keeps its own state under a fixed key. A `default` that changes
+# on every rerun would make Streamlit treat it as a new widget, which drops
+# the user's next pick and closes the dropdown. Streamlit forgets widget state
+# when the user leaves the page, so we refill it from compare_ids (which the
+# Find page's "+ Compare" button also fills) whenever it is missing.
+if "compare_pick" not in st.session_state:
+    st.session_state["compare_pick"] = [g for g in st.session_state["compare_ids"]
+                                        if g in labels][:3]
+chosen = st.multiselect("Choose 2 or 3 gyms", list(labels), key="compare_pick",
                         format_func=labels.get, max_selections=3)
-st.session_state["compare_ids"] = chosen
+st.session_state["compare_ids"] = list(chosen)
 
 if len(chosen) < 2:
     st.info("Pick at least two gyms (or use '+ Compare' on the Find page).")
