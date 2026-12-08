@@ -44,7 +44,14 @@ html, body, .stApp, .stMarkdown, p, li, label, button, input, textarea {
 }
 h1, h2, h3, h4 { font-family: var(--ta-font) !important; letter-spacing: -0.02em; color: var(--ta-text); }
 .block-container { padding: 5.5rem 2rem 4rem 2rem; max-width: 1280px; }
-[data-testid="stVerticalBlock"] { gap: 1.1rem; }
+/* One spacing unit (16 px) between all blocks, rows and cards */
+[data-testid="stVerticalBlock"] { gap: 1rem; }
+/* Streamlit pulls every markdown block 16 px up (to swallow the margin of a
+   last paragraph). Our own HTML blocks have no such margin, so undo it;
+   otherwise the gap below them shrinks to almost nothing. */
+[data-testid="stMarkdownContainer"]:has(> .ta-header, > .ta-note, > .ta-stats, > .ta-card-body) {
+    margin-bottom: 0;
+}
 h2, h3 { margin-top: 1.4rem !important; }
 footer { visibility: hidden; }
 [data-testid="stAppDeployButton"], [data-testid="stMainMenu"] { display: none; }
@@ -69,7 +76,7 @@ a[data-testid="stTopNavLink"][aria-current="page"] [data-testid="stIconMaterial"
 .ta-header {
     background: var(--ta-surface); border: 1px solid var(--ta-border);
     border-radius: var(--ta-radius-header); box-shadow: var(--ta-shadow);
-    padding: 2rem 2.25rem 1.75rem 2.25rem; margin-bottom: 0.75rem;
+    padding: 2rem 2.25rem;
 }
 .ta-header h1 { font-size: 2.6rem; line-height: 1.1; font-weight: 750; margin: 0 0 0.5rem 0;
                 padding: 0; }
@@ -88,8 +95,9 @@ a[data-testid="stTopNavLink"][aria-current="page"] [data-testid="stIconMaterial"
 h3 { font-size: 1.45rem !important; font-weight: 700 !important; }
 
 /* Stat tiles: small white tiles, big number, small label below */
+.ta-stats { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 1rem; }
 .ta-stat { background: var(--ta-surface); border: 1px solid var(--ta-border);
-           border-radius: 16px; padding: 0.9rem 1.1rem; min-height: 6.2rem; }
+           border-radius: 16px; padding: 1rem 1.25rem; }
 .ta-stat .n { font-size: 1.75rem; font-weight: 700; color: var(--ta-text); line-height: 1.2; }
 .ta-stat .l { color: var(--ta-text-muted); font-size: 0.85rem; margin-top: 0.15rem; }
 
@@ -97,7 +105,7 @@ h3 { font-size: 1.45rem !important; font-weight: 700 !important; }
 div[class*="st-key-ta-card"], [data-testid="stForm"] {
     background: var(--ta-surface); border: 1px solid var(--ta-border) !important;
     border-radius: var(--ta-radius-card) !important; box-shadow: var(--ta-shadow);
-    padding: 1.25rem 1.35rem;
+    padding: 1.5rem;
 }
 div[class*="st-key-ta-card"] h3 { margin-top: 0.2rem !important; }
 
@@ -108,14 +116,28 @@ div[class*="st-key-ta-card"] h3 { margin-top: 0.2rem !important; }
 }
 
 /* Number row at the bottom of a result card: cost / travel / score */
-.ta-kpis { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; padding-top: 0.75rem;
-           margin-top: 0.25rem; border-top: 1px solid var(--ta-border); }
-.ta-kpis div { min-width: 4.5rem; }
-.ta-kpis b { display: block; font-size: 1.05rem; font-weight: 650; color: var(--ta-text); }
-.ta-kpis span { font-size: 0.78rem; color: var(--ta-text-muted); }
-.ta-card-title { font-weight: 650; font-size: 1.02rem; line-height: 1.35; }
-.ta-card-sub { color: var(--ta-text-muted); font-size: 0.88rem; margin-top: 0.1rem; }
-.ta-rank { color: var(--ta-text-muted); font-weight: 600; margin-right: 0.3rem; }
+/* Result card: title (max. 2 lines), badge + option, then three equal number
+   columns. Cards in one row get the same height and the number row sits at
+   the bottom, so numbers and buttons line up across the row. */
+[data-testid="stColumn"]:has([class*="st-key-ta-card"]) > [data-testid="stVerticalBlock"] { height: 100%; }
+[data-testid="stLayoutWrapper"]:has(> [class*="st-key-ta-card"]) { flex: 1 1 auto; }
+[class*="st-key-ta-card"] > [data-testid="stElementContainer"]:has(.ta-card-body) { flex: 1 1 auto; }
+[data-testid="stElementContainer"]:has(> [data-testid="stMarkdown"] .ta-card-body) [data-testid="stMarkdown"],
+[data-testid="stMarkdown"]:has(.ta-card-body) > div,
+[data-testid="stMarkdownContainer"]:has(> .ta-card-body) { height: 100%; }
+.ta-card-body { display: flex; flex-direction: column; height: 100%; }
+.ta-card-title { font-weight: 650; font-size: 1.05rem; line-height: 1.4;
+                 display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+                 overflow: hidden; }
+.ta-rank { color: var(--ta-text-muted); font-weight: 600; margin-right: 0.35rem; }
+.ta-card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem;
+                margin: 0.6rem 0 1rem 0; min-height: 1.6rem; color: var(--ta-text-muted);
+                font-size: 0.88rem; }
+.ta-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem;
+           margin-top: auto; padding-top: 1rem; border-top: 1px solid var(--ta-border); }
+.ta-kpis b { display: block; font-size: 1.15rem; font-weight: 650; color: var(--ta-text);
+             line-height: 1.3; white-space: nowrap; }
+.ta-kpis span { display: block; font-size: 0.8rem; color: var(--ta-text-muted); margin-top: 0.15rem; }
 
 /* Facility chips: ✓ has it, ✗ doesn't, ? unknown */
 .ta-chip { display: inline-block; padding: 2px 10px; margin: 2px 4px 2px 0; border-radius: 999px;
@@ -141,7 +163,8 @@ div[class*="st-key-ta-card"] h3 { margin-top: 0.2rem !important; }
     .block-container { padding-left: 1rem; padding-right: 1rem; padding-top: 4.5rem; }
     .ta-header { padding: 1.4rem 1.25rem; border-radius: 20px; }
     .ta-header h1 { font-size: 1.9rem; }
-    div[class*="st-key-ta-card"], [data-testid="stForm"] { padding: 1rem; }
+    div[class*="st-key-ta-card"], [data-testid="stForm"] { padding: 1.1rem; }
+    .ta-stats { grid-template-columns: minmax(0, 1fr); }
     [data-testid="stPlotlyChart"] { padding: 0.25rem; border-radius: 16px; }
 }
 </style>
@@ -181,6 +204,20 @@ def card(key: str):
     return st.container(border=True, key=f"ta-card-{key}")
 
 
+def card_html(title: str, kpis: list[tuple[str, str]], badge: str = "", meta: str = "",
+              rank: int | None = None) -> str:
+    """HTML body of a result card: title, badge + grey meta text, number row.
+
+    `badge` is ready-made HTML (badge_html); everything else is escaped here.
+    """
+    num = f"<span class='ta-rank'>{rank}.</span>" if rank is not None else ""
+    meta_html = f"<span>{html.escape(meta)}</span>" if meta else ""
+    return (f"<div class='ta-card-body'>"
+            f"<div class='ta-card-title' title='{html.escape(title)}'>{num}{html.escape(title)}</div>"
+            f"<div class='ta-card-meta'>{badge}{meta_html}</div>"
+            f"{kpi_row(kpis)}</div>")
+
+
 def kpi_row(items: list[tuple[str, str]]) -> str:
     """HTML for the number row at the bottom of a card: [(value, label), ...]."""
     cells = "".join(f"<div><b>{html.escape(v)}</b><span>{html.escape(label)}</span></div>"
@@ -189,11 +226,14 @@ def kpi_row(items: list[tuple[str, str]]) -> str:
 
 
 def stat_tiles(items: list[tuple[str, str]]) -> None:
-    """Row of small white tiles: [(number, label), ...]. Big number, label below."""
-    cols = st.columns(len(items))
-    for col, (n, label) in zip(cols, items):
-        col.markdown(f"<div class='ta-stat'><div class='n'>{n}</div><div class='l'>{label}</div></div>",
-                     unsafe_allow_html=True)
+    """Row of small white tiles: [(number, label), ...]. Big number, label below.
+
+    One CSS grid instead of st.columns, so all tiles get the same height.
+    """
+    tiles = "".join(f"<div class='ta-stat'><div class='n'>{n}</div><div class='l'>{label}</div></div>"
+                    for n, label in items)
+    st.markdown(f"<div class='ta-stats' style='--n:{len(items)}'>{tiles}</div>",
+                unsafe_allow_html=True)
 
 
 @st.cache_resource(show_spinner="Warming up: preparing database and model…")

@@ -47,18 +47,20 @@ FEATURE_LABELS = {
 
 def _style(fig: go.Figure, height: int = 380) -> go.Figure:
     """Shared light layout: white background, faint grid, compact margins."""
-    fig.update_layout(height=height, margin=dict(l=10, r=10, t=48, b=10),
+    fig.update_layout(height=height, margin=dict(l=10, r=24, t=48, b=10),
                       template="plotly_white",
                       plot_bgcolor=SURFACE, paper_bgcolor=SURFACE,
                       font=dict(family=FONT, color=TEXT, size=13),
                       title_font=dict(family=FONT, size=16, color=TEXT, weight=600),
                       hoverlabel=dict(bgcolor=SURFACE, font_color=TEXT, bordercolor=THEME["border"],
-                                      font_family=FONT),
+                                      font_family=FONT, namelength=-1),
                       legend_title_text="")
     fig.update_xaxes(showgrid=True, gridcolor=GRID, zeroline=False, linecolor=THEME["border"],
                      tickfont_color=TEXT_MUTED, title_font_color=TEXT_MUTED)
+    # ticklabelstandoff: room between the axis and its labels (city names etc.)
     fig.update_yaxes(showgrid=True, gridcolor=GRID, zeroline=False, linecolor=THEME["border"],
-                     tickfont_color=TEXT_MUTED, title_font_color=TEXT_MUTED)
+                     tickfont_color=TEXT_MUTED, title_font_color=TEXT_MUTED, ticklabelstandoff=10)
+    fig.update_xaxes(ticklabelstandoff=4)
     return fig
 
 
@@ -90,7 +92,7 @@ def gym_map(results: pd.DataFrame, city: str, user_lat: float, user_lon: float,
     fig.add_trace(go.Scattermap(
         lat=[user_lat], lon=[user_lon], mode="markers",
         marker=dict(size=20, color=PRIMARY, symbol="circle"),
-        name="You are staying here", hoverinfo="name"))
+        name="You are staying here", text=["You are staying here"], hoverinfo="text"))
     # carto-positron: a free light basemap (CARTO, built on OpenStreetMap data)
     # that matches the app's light theme. No API key needed.
     fig.update_layout(
@@ -98,7 +100,8 @@ def gym_map(results: pd.DataFrame, city: str, user_lat: float, user_lon: float,
                  zoom=CITIES[city]["zoom"]),
         height=540, margin=dict(l=0, r=0, t=0, b=0), paper_bgcolor="rgba(0,0,0,0)",
         font=dict(family=FONT, color=TEXT),
-        hoverlabel=dict(bgcolor=SURFACE, font_color=TEXT, bordercolor=THEME["border"]),
+        hoverlabel=dict(bgcolor=SURFACE, font_color=TEXT, bordercolor=THEME["border"],
+                        namelength=-1),   # never cut a name short ("You are stay...")
         legend=dict(orientation="h", yanchor="top", y=0.99, xanchor="left", x=0.01,
                     bgcolor="rgba(255,255,255,0.92)", bordercolor=THEME["border"], borderwidth=1,
                     font=dict(color=TEXT)))
@@ -142,8 +145,9 @@ def real_vs_fair_scatter(gyms: pd.DataFrame, highlight_id: str | None = None) ->
                                  marker=dict(size=22, color="rgba(0,0,0,0)",
                                              line=dict(width=3, color=PRIMARY)),
                                  name="This gym"))
-    fig.update_layout(title="Real vs. fair price (below the line = cheaper than expected)")
-    return _style(fig, height=430)
+    fig.update_layout(title="Real vs. fair price (below the line = cheaper than expected)",
+                      legend=dict(orientation="h", y=-0.18))   # below: no cut-off on the right
+    return _style(fig, height=470)
 
 
 def feature_importance_bar(importances: dict[str, float]) -> go.Figure:
@@ -184,9 +188,13 @@ def model_comparison_bar(results: dict) -> go.Figure:
                  color_discrete_sequence=[PRIMARY, MUTED],
                  labels={"MAE": "Mean absolute error (CHF/month)", "model": ""})
     fig.update_traces(texttemplate="%{text:.1f}", textposition="outside")
+    # Legend above the bars: below them it collided with the tilted model
+    # names on narrow screens.
     fig.update_layout(title="Prediction error: lower is better",
-                      legend=dict(orientation="h", y=-0.15))
-    return _style(fig, height=420)
+                      legend=dict(orientation="h", yanchor="bottom", y=1.02, x=0))
+    fig = _style(fig, height=440)
+    fig.update_layout(margin=dict(l=10, r=24, t=96, b=10), title_y=0.97)  # title, then legend
+    return fig
 
 
 def compare_cost_bar(rows: pd.DataFrame) -> go.Figure:
@@ -239,7 +247,9 @@ def city_overview(gyms: pd.DataFrame, selected: str | None = None) -> go.Figure:
     fig.update_layout(title=None,
                       xaxis_title="CHF per month · dot = median, bar = cheapest to priciest",
                       clickmode="event+select", dragmode=False)
-    return _style(fig, height=430)
+    fig = _style(fig, height=430)
+    fig.update_layout(margin=dict(l=10, r=24, t=16, b=10))   # no title, so no space for one
+    return fig
 
 
 def stay_length_curve(curves: dict[str, list[tuple[int, float]]], current_days: int) -> go.Figure:
@@ -260,4 +270,10 @@ def stay_length_curve(curves: dict[str, list[tuple[int, float]]], current_days: 
     fig.update_layout(title="How the cheapest option changes with the length of your stay",
                       xaxis_title="Days in town", yaxis_title="Total CHF",
                       legend=dict(orientation="h", y=-0.2), hovermode="x unified")
+    # Headroom above the highest line, so the "your stay" label doesn't sit on it,
+    # and a little room on the right, so the last tick label (180) isn't cut.
+    top = max(c for pts in curves.values() for _, c in pts)
+    fig.update_yaxes(range=[0, top * 1.18])
+    last = max(d for pts in curves.values() for d, _ in pts)
+    fig.update_xaxes(range=[0, last + 4])
     return _style(fig, height=440)

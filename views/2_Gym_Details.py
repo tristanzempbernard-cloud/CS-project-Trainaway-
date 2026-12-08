@@ -62,17 +62,18 @@ st.caption(f"{trip.stay_days} days at {trip.sessions_per_week:g} sessions a week
            f"{trip.sessions} sessions.")
 options = access_options(gym, trip.stay_days, trip.sessions, gym["fair_price_chf"])
 if options:
-    left, right = st.columns([3, 2])
-    left.plotly_chart(cost_options_bar(options), width="stretch")
+    # Answer first, then chart and table in full width (side by side the table
+    # was cut off and the two blocks never had the same height).
     best = options[0]
-    right.success(f"**Cheapest: {best['option']}**  \n{chf(best['total_chf'])} in total "
-                  f"({best['detail']}), i.e. {chf(best['per_session_chf'], 2)} per session.")
-    right.dataframe(pd.DataFrame(options)[["option", "total_chf", "per_session_chf", "detail"]],
-                    hide_index=True, width="stretch",
-                    column_config={"option": "Option",
-                                   "total_chf": st.column_config.NumberColumn("Total CHF", format="%.0f"),
-                                   "per_session_chf": st.column_config.NumberColumn("CHF/session", format="%.2f"),
-                                   "detail": "How"})
+    st.success(f"**Cheapest: {best['option']}**  \n{chf(best['total_chf'])} in total "
+               f"({best['detail']}), i.e. {chf(best['per_session_chf'], 2)} per session.")
+    st.plotly_chart(cost_options_bar(options), width="stretch")
+    st.dataframe(pd.DataFrame(options)[["option", "total_chf", "per_session_chf", "detail"]],
+                 hide_index=True, width="stretch",
+                 column_config={"option": "Option",
+                                "total_chf": st.column_config.NumberColumn("Total CHF", format="%.0f"),
+                                "per_session_chf": st.column_config.NumberColumn("CHF/session", format="%.2f"),
+                                "detail": "How"})
     # Cost of every option for every stay length from 1 to 180 days.
     curves: dict[str, list[tuple[int, float]]] = {}
     for days in range(1, 181):

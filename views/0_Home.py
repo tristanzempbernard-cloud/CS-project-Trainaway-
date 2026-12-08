@@ -23,7 +23,6 @@ Interactive parts on this page
 # Layout reworked with Claude (Anthropic) on 2026-12-08: header card instead of
 # the hero block, section titles without labels, white cards with a number row.
 
-import html
 from dataclasses import replace
 
 import streamlit as st
@@ -32,8 +31,8 @@ from data.db import db_stats
 from utils.charts import city_overview
 from utils.constants import CITIES
 from utils.scoring import rank_gyms
-from utils.ui import (trip_widget, badge_html, card, chf, city_label, footer, get_gyms, get_metrics,
-                      get_trip, kpi_row, page_header, section, set_city, setup_page, stat_tiles)
+from utils.ui import (trip_widget, badge_html, card, card_html, chf, city_label, footer, get_gyms,
+                      get_metrics, get_trip, page_header, section, set_city, setup_page, stat_tiles)
 
 setup_page("Home", ":material/home:")
 gyms = get_gyms()
@@ -125,14 +124,13 @@ good = gyms[(gyms["city"] == trip.city) & (gyms["value_label"] == "Good value")
 if good.empty:
     st.caption("No gym in this city is clearly below its fair price right now.")
 else:
-    cols = st.columns(3, gap="large")
+    cols = st.columns(3, gap="medium")
     for col, row in zip(cols, good.itertuples()):
         with col, card(f"best_{row.gym_id}"):
-            st.markdown(f"<div class='ta-card-title'>{html.escape(row.name)}</div>"
-                        f"<div style='margin-top:0.35rem'>{badge_html(row.value_label)}</div>"
-                        + kpi_row([(chf(row.monthly_price_chf), "per month"),
-                                   (chf(row.fair_price_chf), "fair price"),
-                                   (f"{row.value_gap_pct:+.0f} %", "vs. fair price")]),
+            st.markdown(card_html(row.name, badge=badge_html(row.value_label), meta="12-month basis",
+                                  kpis=[(chf(row.monthly_price_chf), "per month"),
+                                        (chf(row.fair_price_chf), "fair price"),
+                                        (f"{row.value_gap_pct:+.0f} %", "vs. fair price")]),
                         unsafe_allow_html=True)
             if st.button("Details", key=f"home_d_{row.gym_id}", icon=":material/arrow_forward:",
                          width="stretch"):

@@ -13,8 +13,6 @@ only collects inputs and displays results.
 # Layout reworked with Claude (Anthropic) on 2026-12-08: header card, form in a
 # white card, result cards in a 3-column grid with a cost / travel / score row.
 
-import html
-
 import streamlit as st
 
 from data.osm_api import gyms_around
@@ -22,8 +20,8 @@ from data.transport_api import search_places, travel_minutes
 from utils.charts import gym_map
 from utils.constants import CITIES, FACILITIES, LANDMARKS, LIVE_TRAVEL_TOP_N
 from utils.scoring import rank_gyms
-from utils.ui import (trip_widget, badge_html, card, chf, city_label, footer, get_gyms, get_trip,
-                      kpi_row, page_header, section, set_city, setup_page)
+from utils.ui import (trip_widget, badge_html, card, card_html, chf, city_label, footer, get_gyms,
+                      get_trip, page_header, section, set_city, setup_page)
 
 setup_page("Find a gym", ":material/search:")
 gyms = get_gyms()
@@ -120,8 +118,8 @@ s1, s2 = st.columns([3, 2], gap="large")
 sort_by = s1.segmented_control(
     "Sort by", ["Best match", "Cheapest", "Closest", "Best value"], default="Best match",
     key="sort_by", help="Best match = 50 % cost, 30 % travel time, 20 % value for money.")
-n_show = s2.select_slider("Show", options=[6, 12, 24], value=6, key="n_show",
-                          format_func=lambda n: f"top {n}")
+n_show = s2.segmented_control("Show", [6, 12, 24], default=6, key="n_show",
+                              format_func=lambda n: f"Top {n}") or 6
 sort_cols = {"Cheapest": ("total_cost_chf", True), "Closest": ("travel_min", True),
              "Best value": ("value_gap_pct", True), "Best match": ("score", False)}
 col, asc = sort_cols.get(sort_by or "Best match")
@@ -138,14 +136,13 @@ with tab_list:
             with col, card(f"res_{row['gym_id']}"):
                 est = (" · estimate" if row["cost_is_estimate"]
                        else " · user-submitted" if row.get("price_from_user") else "")
-                st.markdown(
-                    f"<div class='ta-card-title'><span class='ta-rank'>{i + 1}.</span>"
-                    f"{html.escape(str(row['name']))}</div>"
-                    f"<div style='margin:0.35rem 0'>{badge_html(row['value_label'])}</div>"
-                    f"<div class='ta-card-sub'>{html.escape(str(row['best_option']))}{est}</div>"
-                    + kpi_row([(chf(row["total_cost_chf"]), "for your stay"),
-                               (f"{row['travel_min']:.0f} min", f"travel ({row['travel_source']})"),
-                               (f"{row['score']:.0f}", "score / 100")]),
+                live = str(row["travel_source"]).startswith("live")
+                st.markdown(card_html(
+                    str(row["name"]), rank=i + 1, badge=badge_html(row["value_label"]),
+                    meta=f"{row['best_option']}{est}",
+                    kpis=[(chf(row["total_cost_chf"]), "for your stay"),
+                          (f"{row['travel_min']:.0f} min", "travel, live" if live else "travel, est."),
+                          (f"{row['score']:.0f}", "score / 100")]),
                     unsafe_allow_html=True)
                 b1, b2 = st.columns(2)
                 if b1.button("Details", key=f"d_{row['gym_id']}", icon=":material/arrow_forward:",
