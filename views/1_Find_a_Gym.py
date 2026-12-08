@@ -8,7 +8,7 @@ All logic is in utils/scoring.py and utils/cost_optimizer.py; this page
 only collects inputs and displays results.
 """
 
-# AI note: code drafted with Claude (Anthropic, claude.ai), 4-6 Dec 2026,
+# AI note: code drafted with Claude (Anthropic, claude.ai)
 # from our project proposal and prompts.
 
 import streamlit as st
