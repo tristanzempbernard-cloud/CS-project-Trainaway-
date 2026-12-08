@@ -5,7 +5,7 @@ They check the calculations a grader is most likely to question: the cost
 optimiser, the opening-hours parser, the price target and the badge rule.
 """
 
-# AI note: code drafted with Claude (Anthropic, claude.ai), 4-6 Dec 2026,
+# AI note: code drafted with Claude (Anthropic, claude.ai)
 # from our project proposal and prompts.
 
 import pandas as pd
