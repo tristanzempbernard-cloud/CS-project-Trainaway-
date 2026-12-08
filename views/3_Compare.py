@@ -7,6 +7,8 @@ prices, fair price, facilities and travel time.
 
 # AI note: code drafted with Claude (Anthropic, claude.ai)
 # from our project proposal and prompts.
+# Layout reworked with Claude (Anthropic) on 2026-12-08: header card,
+# light theme.
 
 import pandas as pd
 import streamlit as st
@@ -17,12 +19,12 @@ from utils.cost_optimizer import cheapest_option
 from utils.geo import estimate_travel_min, haversine_km
 from utils.ui import chf, facility_state, footer, get_gyms, get_trip, page_header, setup_page
 
-setup_page("Compare", "⚖️")
+setup_page("Compare", ":material/compare_arrows:")
 gyms = get_gyms()
 trip = get_trip()
 st.session_state.setdefault("compare_ids", [])
 
-page_header(" ","Compare gyms side by side",
+page_header("Compare gyms side by side",
             f"For your trip: {trip.stay_days} days, {trip.sessions} sessions, "
             f"staying near {trip.place_name}.")
 

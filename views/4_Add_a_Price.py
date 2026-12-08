@@ -9,6 +9,8 @@ gyms without a published price, never replace one.
 # from our project proposal and prompts.
 # Sources:
 # st.form: https://docs.streamlit.io/develop/api-reference/execution-flow/st.form
+# Layout reworked with Claude (Anthropic) on 2026-12-08: header card, form with a
+# full-width accent button, section titles without labels, light theme.
 
 import streamlit as st
 
@@ -21,10 +23,10 @@ from utils.constants import CITIES
 from utils.ui import (city_label, footer, get_gyms, get_metrics, get_trip, page_header, refresh_data,
                       section, setup_page, stat_tiles)
 
-setup_page("Add a price", "➕")
+setup_page("Add a price", ":material/add_circle:")
 gyms = get_gyms()
 
-page_header("Give back", "Add a gym price you found",
+page_header("Add a gym price you found",
             "Saw a price on a gym's website or at the front desk? Add it here and help the next "
             "traveller. Gyms <b>without</b> a published price in our data benefit most.")
 
@@ -44,7 +46,7 @@ with st.form("add_price", clear_on_submit=True):
     amount = st.number_input("Price in CHF", min_value=0.0, step=1.0)
     source = st.text_input("Where did you see it? (link, optional)")
     note = st.text_input("Note (optional)", placeholder="e.g. student price, promo until March")
-    submitted = st.form_submit_button("Save price")
+    submitted = st.form_submit_button("Save price", type="primary", width="stretch")
 
 if submitted:
     ptype = PRICE_TYPES[ptype_label]
@@ -64,7 +66,7 @@ with st.expander("Accepted ranges"):
         lo, hi = PRICE_LIMITS[col]
         st.write(f"{label}: {lo}–{hi} CHF")
 
-section("Community", "Latest submissions")
+section("Latest submissions")
 subs = load_user_prices()
 if subs.empty:
     st.caption("No submissions yet.")
@@ -77,7 +79,7 @@ else:
 
 # Data & model: what the app knows, and a retrain button (like last year's
 # "Model operations" panel, without a data-fetch button: prices are hand-collected)
-section("Data & model", "What TrainAway knows right now",
+section("What TrainAway knows right now",
         "Retrain the fair-price model after users have added prices for gyms that publish none.")
 stats = db_stats()
 metrics = get_metrics()
@@ -114,7 +116,7 @@ if st.button("Retrain model", type="primary", icon=":material/model_training:", 
 # Model charts: how the fair-price model was evaluated and what it learned.
 # The figures are built in utils/charts.py from ml/metrics.json.  
 if metrics:
-    section("Model", "How good is the fair-price model?",
+    section("How good is the fair-price model?",
             "Error of each model on unseen brands vs. a random split, and what drives the price.")
     st.plotly_chart(model_comparison_bar(metrics["results"]), width="stretch")
     t1, t2, t3 = st.tabs(["Ridge coefficients", "Feature importance", "Prices per city"])

@@ -10,6 +10,10 @@ only collects inputs and displays results.
 
 # AI note: code drafted with Claude (Anthropic, claude.ai)
 # from our project proposal and prompts.
+# Layout reworked with Claude (Anthropic) on 2026-12-08: header card, form in a
+# white card, result cards in a 3-column grid with a cost / travel / score row.
+
+import html
 
 import streamlit as st
 
@@ -18,20 +22,20 @@ from data.transport_api import search_places, travel_minutes
 from utils.charts import gym_map
 from utils.constants import CITIES, FACILITIES, LANDMARKS, LIVE_TRAVEL_TOP_N
 from utils.scoring import rank_gyms
-from utils.ui import (trip_widget, badge_html, chf, city_label, footer, get_gyms, get_trip,
-                      page_header, section, set_city, setup_page)
+from utils.ui import (trip_widget, badge_html, card, chf, city_label, footer, get_gyms, get_trip,
+                      kpi_row, page_header, section, set_city, setup_page)
 
-setup_page("Find a gym", "🔎")
+setup_page("Find a gym", ":material/search:")
 gyms = get_gyms()
 trip = get_trip()
 st.session_state.setdefault("live_minutes", {})
 st.session_state.setdefault("compare_ids", [])
 
-page_header("Find a gym", "Where will you train?",
+page_header("Where will you train?",
             "Tell me about your stay. I'll find the cheapest way to train near you.")
 
 # 1) The basics (one short form) + "More filters"
-with st.container(border=True):
+with card("form"):
     col_a, col_b = st.columns(2, gap="large")
     with col_a:
         city_keys = list(CITIES)
@@ -103,7 +107,7 @@ live_key = (round(trip.lat, 4), round(trip.lon, 4))
 live = st.session_state["live_minutes"].get(live_key, {})
 results = rank_gyms(gyms, trip, live)
 
-section("Your results", f"{len(results)} gyms match your stay" if not results.empty
+section(f"{len(results)} gyms match your stay" if not results.empty
         else "No gym matches yet")
 if results.empty:
     st.warning("No gym matches all your filters. Try a higher budget, a longer travel time "
@@ -126,27 +130,34 @@ results = results.sort_values(col, ascending=asc, na_position="last").reset_inde
 tab_list, tab_map, tab_table = st.tabs(["List", "Map", "Table"])
 
 with tab_list:
-    grid = st.columns(2, gap="large")
-    for i, row in results.head(n_show).iterrows():
-        with grid[i % 2].container(border=True):
-            est = (" · estimate" if row["cost_is_estimate"]
-                   else " · user-submitted" if row.get("price_from_user") else "")
-            st.markdown(f"<span class='ta-rank'>{i + 1}</span> **{row['name']}** &nbsp; "
-                        f"{badge_html(row['value_label'])}", unsafe_allow_html=True)
-            st.markdown(f"### {chf(row['total_cost_chf'])}")
-            st.caption(f"{row['best_option']}{est} · {row['travel_min']:.0f} min away "
-                       f"({row['travel_source']})")
-            b1, b2 = st.columns(2)
-            if b1.button("Details", key=f"d_{row['gym_id']}", icon=":material/arrow_forward:",
-                         width="stretch"):
-                st.session_state["selected_gym"] = row["gym_id"]
-                st.switch_page("views/2_Gym_Details.py")
-            in_cmp = row["gym_id"] in st.session_state["compare_ids"]
-            if b2.button("In compare" if in_cmp else "Compare", key=f"c_{row['gym_id']}",
-                         icon=":material/check:" if in_cmp else ":material/add:", width="stretch",
-                         disabled=in_cmp or len(st.session_state["compare_ids"]) >= 3):
-                st.session_state["compare_ids"].append(row["gym_id"])
-                st.rerun()
+    # 3 cards per row; Streamlit stacks the columns on narrow screens.
+    shown = results.head(n_show)
+    for start in range(0, len(shown), 3):
+        grid = st.columns(3, gap="medium")
+        for col, (i, row) in zip(grid, shown.iloc[start:start + 3].iterrows()):
+            with col, card(f"res_{row['gym_id']}"):
+                est = (" · estimate" if row["cost_is_estimate"]
+                       else " · user-submitted" if row.get("price_from_user") else "")
+                st.markdown(
+                    f"<div class='ta-card-title'><span class='ta-rank'>{i + 1}.</span>"
+                    f"{html.escape(str(row['name']))}</div>"
+                    f"<div style='margin:0.35rem 0'>{badge_html(row['value_label'])}</div>"
+                    f"<div class='ta-card-sub'>{html.escape(str(row['best_option']))}{est}</div>"
+                    + kpi_row([(chf(row["total_cost_chf"]), "for your stay"),
+                               (f"{row['travel_min']:.0f} min", f"travel ({row['travel_source']})"),
+                               (f"{row['score']:.0f}", "score / 100")]),
+                    unsafe_allow_html=True)
+                b1, b2 = st.columns(2)
+                if b1.button("Details", key=f"d_{row['gym_id']}", icon=":material/arrow_forward:",
+                             width="stretch"):
+                    st.session_state["selected_gym"] = row["gym_id"]
+                    st.switch_page("views/2_Gym_Details.py")
+                in_cmp = row["gym_id"] in st.session_state["compare_ids"]
+                if b2.button("In compare" if in_cmp else "Compare", key=f"c_{row['gym_id']}",
+                             icon=":material/check:" if in_cmp else ":material/add:", width="stretch",
+                             disabled=in_cmp or len(st.session_state["compare_ids"]) >= 3):
+                    st.session_state["compare_ids"].append(row["gym_id"])
+                    st.rerun()
     if st.session_state["compare_ids"]:
         st.page_link("views/3_Compare.py",
                      label=f"Compare {len(st.session_state['compare_ids'])} selected gym(s) →",

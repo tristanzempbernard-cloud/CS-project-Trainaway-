@@ -20,7 +20,10 @@ Interactive parts on this page
 # Sources:
 # Plotly selection events in Streamlit:
 # https://docs.streamlit.io/develop/api-reference/charts/st.plotly_chart
+# Layout reworked with Claude (Anthropic) on 2026-12-08: header card instead of
+# the hero block, section titles without labels, white cards with a number row.
 
+import html
 from dataclasses import replace
 
 import streamlit as st
@@ -29,28 +32,20 @@ from data.db import db_stats
 from utils.charts import city_overview
 from utils.constants import CITIES
 from utils.scoring import rank_gyms
-from utils.ui import (trip_widget, badge_html, chf, city_label, footer, get_gyms, get_metrics, get_trip,
-                      section, set_city, setup_page, stat_tiles)
+from utils.ui import (trip_widget, badge_html, card, chf, city_label, footer, get_gyms, get_metrics,
+                      get_trip, kpi_row, page_header, section, set_city, setup_page, stat_tiles)
 
-setup_page("Home")
+setup_page("Home", ":material/home:")
 gyms = get_gyms()
 metrics = get_metrics()
 stats = db_stats()
 trip = get_trip()
 
-# Hero + a short personal note
-st.markdown(
-    """
-<div class="ta-hero">
-  <div class="ta-kicker">TrainAway · a gym finder for people on the move</div>
-  <h1>New city, same routine.<br><em>Without overpaying for it.</em></h1>
-  <p>Tell me how long you're in town and how often you want to train. I'll work out which
-  gym, and which pass, costs you the least, how far it is from where you sleep, and
-  whether the price is actually fair.</p>
-</div>
-""",
-    unsafe_allow_html=True,
-)
+# Header card + a short personal note
+page_header("New city, same routine. Without overpaying for it.",
+            "Tell me how long you're in town and how often you want to train. I'll work out which "
+            "gym, and which pass, costs you the least, how far it is from where you sleep, and "
+            "whether the price is actually fair.")
 
 # Short note from the team
 st.markdown(
@@ -72,8 +67,8 @@ stat_tiles([
 ])
 
 # 1) Plan your stay: city, stay length, one button
-section("Start here", "Plan your stay")
-with st.container(border=True):
+section("Plan your stay")
+with card("plan"):
     city_keys = list(CITIES)
     picked = st.pills("Where are you heading?", city_keys, default=trip.city,
                       format_func=city_label, key="home_city")
@@ -103,8 +98,8 @@ with st.container(border=True):
 # Same trip, but without budget / travel / facility filters: the plain cheapest price.
 quick = replace(trip, budget_chf=1e9, max_travel_min=999, facilities=[], include_estimates=False)
 results = rank_gyms(gyms, quick)
-section("Quick answer", f"The cheapest way to train in {city_label(trip.city)}")
-with st.container(border=True):
+section(f"The cheapest way to train in {city_label(trip.city)}")
+with card("quick"):
     if results.empty:
         st.write("No gym with a published price in this city yet.")
     else:
@@ -123,7 +118,7 @@ with st.container(border=True):
                  delta=f"you save {chf(median - cheapest['total_cost_chf'])}", delta_color="off")
 
 # 3) Best value right now: gyms clearly cheaper than the model expects
-section("Best value right now", f"Gyms in {city_label(trip.city)} cheaper than they should be",
+section(f"Gyms in {city_label(trip.city)} cheaper than they should be",
         "Real monthly price clearly below the fair price our model predicts for a gym like it.")
 good = gyms[(gyms["city"] == trip.city) & (gyms["value_label"] == "Good value")
             & gyms["monthly_price_chf"].notna()].sort_values("value_gap_pct").head(3)
@@ -132,18 +127,20 @@ if good.empty:
 else:
     cols = st.columns(3, gap="large")
     for col, row in zip(cols, good.itertuples()):
-        with col.container(border=True):
-            st.markdown(f"**{row.name}**  \n{badge_html(row.value_label)}", unsafe_allow_html=True)
-            st.markdown(f"### {chf(row.monthly_price_chf)} / month")
-            st.caption(f"Fair price for a gym like this: {chf(row.fair_price_chf)} "
-                       f"({row.value_gap_pct:+.0f} %)")
+        with col, card(f"best_{row.gym_id}"):
+            st.markdown(f"<div class='ta-card-title'>{html.escape(row.name)}</div>"
+                        f"<div style='margin-top:0.35rem'>{badge_html(row.value_label)}</div>"
+                        + kpi_row([(chf(row.monthly_price_chf), "per month"),
+                                   (chf(row.fair_price_chf), "fair price"),
+                                   (f"{row.value_gap_pct:+.0f} %", "vs. fair price")]),
+                        unsafe_allow_html=True)
             if st.button("Details", key=f"home_d_{row.gym_id}", icon=":material/arrow_forward:",
                          width="stretch"):
                 st.session_state["selected_gym"] = row.gym_id
                 st.switch_page("views/2_Gym_Details.py")
 
 # 4) Compare cities (click a dot to switch city)
-section("Compare cities", "What a month of gym costs, city by city",
+section("What a month of gym costs, city by city",
         "Click a city to switch to it.")
 event = st.plotly_chart(city_overview(gyms, trip.city), on_select="rerun",
                         selection_mode="points", key="city_chart", width="stretch")

@@ -9,7 +9,9 @@ Every page starts with `setup_page(...)` and gets its data from
 # Sources:
 # Streamlit caching: https://docs.streamlit.io/develop/concepts/architecture/caching
 # Custom CSS via st.markdown(unsafe_allow_html=True): Streamlit docs + community
-# forum examples. Fonts: Google Fonts (Fraunces, Work Sans), SIL Open Font License.
+# forum examples. Font: Inter (Google Fonts), SIL Open Font License.
+# Layout reworked with Claude (Anthropic) on 2026-12-08: light theme, top
+# menu as pills, header card, stat tiles, result cards, colours from THEME.
 
 import html
 
@@ -18,138 +20,177 @@ import streamlit as st
 
 from data.db import apply_user_prices, community_monthly_prices, init_db, load_gyms
 from ml.price_model import add_fair_prices, evaluate_and_train, load_metrics, load_model
-from utils.constants import BADGE_COLOURS, CITIES, FACILITIES
+from utils.constants import BADGE_STYLES, CITIES, FACILITIES, THEME
 from utils.scoring import Trip
 
-# One accent colour, used sparingly (buttons, highlights, the cheapest bar).
-ACCENT = "#FF8A3D"
+# One accent colour, used sparingly (buttons, active menu item, highlights).
+ACCENT = THEME["accent"]
 
 # Look & feel
-# Custom CSS for fonts, colours and cards. If Google Fonts can't load, the
-# browser falls back to system fonts.
+# All colours come from THEME (utils/constants.py) as CSS variables, so a
+# colour is changed in one place. If Google Fonts can't load, the browser
+# falls back to the system font.
+_CSS_VARS = "\n".join(f"    --ta-{k.replace('_', '-')}: {v};" for k, v in THEME.items())
 _CSS = """
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500&family=Work+Sans:wght@400;500;600&display=swap');
-
-html, body, [class*="css"], .stMarkdown, .stText, p, li, label {
-    font-family: 'Work Sans', system-ui, -apple-system, sans-serif;
+:root {
+""" + _CSS_VARS + """
+    --ta-radius-card: 20px;
+    --ta-radius-header: 26px;
+    --ta-shadow: 0 1px 2px rgba(20, 32, 28, 0.04), 0 8px 24px rgba(20, 32, 28, 0.05);
+    --ta-font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
-h1, h2, h3, h4 {
-    font-family: 'Fraunces', Georgia, serif !important;
-    letter-spacing: -0.01em;
+html, body, .stApp, .stMarkdown, p, li, label, button, input, textarea {
+    font-family: var(--ta-font);
 }
-h1 { font-weight: 700 !important; }
-.block-container { padding-top: 4.2rem; padding-bottom: 4rem; max-width: 1180px; }
-/* More air between blocks and around section titles */
-[data-testid="stVerticalBlock"] { gap: 1.25rem; }
-h2, h3 { margin-top: 1.6rem !important; }
-/* Top menu bar: hide the Deploy button and give the links some room */
+h1, h2, h3, h4 { font-family: var(--ta-font) !important; letter-spacing: -0.02em; color: var(--ta-text); }
+.block-container { padding: 5.5rem 2rem 4rem 2rem; max-width: 1280px; }
+[data-testid="stVerticalBlock"] { gap: 1.1rem; }
+h2, h3 { margin-top: 1.4rem !important; }
+footer { visibility: hidden; }
 [data-testid="stAppDeployButton"], [data-testid="stMainMenu"] { display: none; }
-header[data-testid="stHeader"] { background: rgba(17,18,20,0.92); backdrop-filter: blur(6px); }
-/* Section label above a section title */
-.ta-section { color: #FF8A3D; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.14em;
-              text-transform: uppercase; margin: 2.2rem 0 -0.8rem 0; }
 
-/* Small all-caps line above a title */
-.ta-kicker {
-    color: #FF8A3D; font-size: 0.78rem; font-weight: 600;
-    letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: -0.4rem;
+/* Top menu: a white bar with a thin line below, menu items as rounded pills */
+header[data-testid="stHeader"] {
+    background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(6px);
+    border-bottom: 1px solid var(--ta-border);
 }
-.ta-sub { color: #A9A49B; font-size: 1.05rem; margin-top: -0.4rem; }
-
-/* Hero block on the home page */
-.ta-hero {
-    border-radius: 22px; padding: 2.2rem 2.4rem 2rem 2.4rem; margin-bottom: 1.2rem;
-    background:
-      radial-gradient(1200px 300px at -10% -40%, rgba(255,138,61,0.22), transparent 60%),
-      radial-gradient(700px 260px at 110% 140%, rgba(61,220,151,0.10), transparent 60%),
-      #17191D;
-    border: 1px solid rgba(255,255,255,0.06);
+[data-testid="stTopNav"] { gap: 0.35rem; }
+a[data-testid="stTopNavLink"] {
+    border-radius: 999px; padding: 0.35rem 0.95rem; color: var(--ta-text-muted);
+    transition: background .12s ease, color .12s ease;
 }
-.ta-hero h1 { font-size: 2.9rem; line-height: 1.05; margin: 0.2rem 0 0.6rem 0; }
-.ta-hero em { color: #FF8A3D; font-style: italic; }
-.ta-hero p { color: #CFCAC1; font-size: 1.08rem; max-width: 720px; }
+a[data-testid="stTopNavLink"] p { font-weight: 500; }
+a[data-testid="stTopNavLink"]:hover { background: var(--ta-bg); color: var(--ta-text); }
+a[data-testid="stTopNavLink"][aria-current="page"] { background: var(--ta-accent-tint); }
+a[data-testid="stTopNavLink"][aria-current="page"] p { font-weight: 650; color: var(--ta-accent); }
+a[data-testid="stTopNavLink"][aria-current="page"] [data-testid="stIconMaterial"] { color: var(--ta-accent); }
 
-/* A handwritten-style note from the author */
+/* Page header: white card, big bold title, short grey line below */
+.ta-header {
+    background: var(--ta-surface); border: 1px solid var(--ta-border);
+    border-radius: var(--ta-radius-header); box-shadow: var(--ta-shadow);
+    padding: 2rem 2.25rem 1.75rem 2.25rem; margin-bottom: 0.75rem;
+}
+.ta-header h1 { font-size: 2.6rem; line-height: 1.1; font-weight: 750; margin: 0 0 0.5rem 0;
+                padding: 0; }
+.ta-header p { color: var(--ta-text-muted); font-size: 1.05rem; line-height: 1.55;
+               max-width: 760px; margin: 0; }
+.ta-header [data-testid="stHeaderActionElements"] { display: none; }
+
+/* A short note from the team */
 .ta-note {
-    border-left: 3px solid #FF8A3D; padding: 0.9rem 1.1rem; margin: 0.6rem 0 1rem 0;
-    background: rgba(255,138,61,0.06); border-radius: 0 12px 12px 0; color: #DDD8CF;
+    background: var(--ta-surface); border: 1px solid var(--ta-border);
+    border-radius: var(--ta-radius-card); padding: 1rem 1.25rem; color: var(--ta-text);
 }
-.ta-note b { color: #ECE8E1; }
+.ta-note b { color: var(--ta-text); }
 
-/* Stat tiles */
-.ta-stat { background: #1C1E23; border: 1px solid rgba(255,255,255,0.06);
-           border-radius: 16px; padding: 0.9rem 1.1rem; }
-.ta-stat .n { font-family: 'Fraunces', Georgia, serif; font-size: 2rem; font-weight: 700; color: #ECE8E1; }
-.ta-stat .l { color: #A9A49B; font-size: 0.85rem; }
+/* Section titles (### in section()) */
+h3 { font-size: 1.45rem !important; font-weight: 700 !important; }
+
+/* Stat tiles: small white tiles, big number, small label below */
+.ta-stat { background: var(--ta-surface); border: 1px solid var(--ta-border);
+           border-radius: 16px; padding: 0.9rem 1.1rem; min-height: 6.2rem; }
+.ta-stat .n { font-size: 1.75rem; font-weight: 700; color: var(--ta-text); line-height: 1.2; }
+.ta-stat .l { color: var(--ta-text-muted); font-size: 0.85rem; margin-top: 0.15rem; }
+
+/* Cards: bordered containers made with card(), and forms */
+div[class*="st-key-ta-card"], [data-testid="stForm"] {
+    background: var(--ta-surface); border: 1px solid var(--ta-border) !important;
+    border-radius: var(--ta-radius-card) !important; box-shadow: var(--ta-shadow);
+    padding: 1.25rem 1.35rem;
+}
+div[class*="st-key-ta-card"] h3 { margin-top: 0.2rem !important; }
+
+/* Charts and the map sit in the same white, rounded frame as the cards */
+[data-testid="stPlotlyChart"] {
+    background: var(--ta-surface); border: 1px solid var(--ta-border);
+    border-radius: var(--ta-radius-card); padding: 0.5rem 0.75rem; overflow: hidden;
+}
+
+/* Number row at the bottom of a result card: cost / travel / score */
+.ta-kpis { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; padding-top: 0.75rem;
+           margin-top: 0.25rem; border-top: 1px solid var(--ta-border); }
+.ta-kpis div { min-width: 4.5rem; }
+.ta-kpis b { display: block; font-size: 1.05rem; font-weight: 650; color: var(--ta-text); }
+.ta-kpis span { font-size: 0.78rem; color: var(--ta-text-muted); }
+.ta-card-title { font-weight: 650; font-size: 1.02rem; line-height: 1.35; }
+.ta-card-sub { color: var(--ta-text-muted); font-size: 0.88rem; margin-top: 0.1rem; }
+.ta-rank { color: var(--ta-text-muted); font-weight: 600; margin-right: 0.3rem; }
 
 /* Facility chips: ✓ has it, ✗ doesn't, ? unknown */
 .ta-chip { display: inline-block; padding: 2px 10px; margin: 2px 4px 2px 0; border-radius: 999px;
-           font-size: 0.8rem; border: 1px solid rgba(255,255,255,0.12); }
-.ta-chip.yes { background: rgba(61,220,151,0.12); color: #7BE8B8; border-color: rgba(61,220,151,0.35); }
-.ta-chip.no  { background: transparent; color: #7C7F87; text-decoration: line-through; }
-.ta-chip.unk { background: transparent; color: #A9A49B; border-style: dashed; }
+           font-size: 0.8rem; border: 1px solid var(--ta-border); background: var(--ta-surface); }
+.ta-chip.yes { background: var(--ta-signal-tint); color: var(--ta-signal-text);
+               border-color: transparent; }
+.ta-chip.no  { color: var(--ta-text-muted); text-decoration: line-through; }
+.ta-chip.unk { color: var(--ta-text-muted); border-style: dashed; }
 
-/* Value badge */
-.ta-badge { padding: 2px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 600;
-            color: #111214; white-space: nowrap; }
+/* Value badge: dark text on a light tint */
+.ta-badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 0.78rem;
+            font-weight: 600; white-space: nowrap; vertical-align: middle; }
 
-/* Bordered containers as soft cards */
-div[data-testid="stVerticalBlockBorderWrapper"] {
-    border-radius: 16px !important; border-color: rgba(255,255,255,0.08) !important;
-    transition: transform .12s ease, border-color .12s ease;
-}
-div[data-testid="stVerticalBlockBorderWrapper"]:hover {
-    border-color: rgba(255,138,61,0.45) !important;
-}
-/* Rank number on result cards */
-.ta-rank { font-family: 'Fraunces', Georgia, serif; color: #FF8A3D; font-size: 1.5rem;
-           font-weight: 700; margin-right: 0.35rem; }
-
-/* Buttons: rounder, a bit bolder */
-.stButton > button, .stLinkButton > a, .stFormSubmitButton > button {
-    border-radius: 999px !important; font-weight: 600 !important;
-}
-[data-testid="stMetricValue"] { font-family: 'Fraunces', Georgia, serif; font-size: 1.9rem; }
+/* Buttons and metrics */
+.stButton > button, .stLinkButton > a, .stFormSubmitButton > button { font-weight: 600 !important; }
+[data-testid="stMetricValue"] { font-size: 1.9rem; }
+[data-testid="stMetricValue"] > div { white-space: normal !important; }
 /* Let pills and segmented controls wrap instead of being cut off */
 [data-testid="stButtonGroup"] > div { flex-wrap: wrap !important; overflow-x: visible !important;
                                      row-gap: 0.4rem; }
-/* Long gym names in metrics: smaller and allowed to wrap */
-[data-testid="stMetricValue"] > div { white-space: normal !important; }
-footer { visibility: hidden; }
+/* Narrow screens: less padding, smaller titles */
+@media (max-width: 640px) {
+    .block-container { padding-left: 1rem; padding-right: 1rem; padding-top: 4.5rem; }
+    .ta-header { padding: 1.4rem 1.25rem; border-radius: 20px; }
+    .ta-header h1 { font-size: 1.9rem; }
+    div[class*="st-key-ta-card"], [data-testid="stForm"] { padding: 1rem; }
+    [data-testid="stPlotlyChart"] { padding: 0.25rem; border-radius: 16px; }
+}
 </style>
 """
 
 
-def setup_page(title: str, icon: str = "🏋️") -> None:
+def setup_page(title: str, icon: str = ":material/fitness_center:") -> None:
     """Page config + CSS + make sure the database and model exist.
 
     st.set_page_config must be the first Streamlit call on every page.
     """
-    # Browser tab title + icon and use the full screed width
+    # Browser tab title + icon and use the full screen width
     st.set_page_config(page_title=f"{title} · TrainAway", page_icon=icon, layout="wide")
     st.markdown(_CSS, unsafe_allow_html=True)
     _bootstrap()
 
 
-def page_header(kicker: str, title: str, subtitle: str | None = None) -> None:
-    """Consistent page heading: small orange kicker, serif title, grey subtitle."""
-    st.markdown(f"<div class='ta-kicker'>{html.escape(kicker)}</div>", unsafe_allow_html=True)
-    st.title(title)
-    if subtitle:
-        st.markdown(f"<div class='ta-sub'>{subtitle}</div>", unsafe_allow_html=True)
+def page_header(title: str, subtitle: str | None = None) -> None:
+    """Page heading in a white card: big bold title, short grey line below.
+
+    The subtitle may contain simple HTML (e.g. <b>), so it is not escaped.
+    """
+    sub = f"<p>{subtitle}</p>" if subtitle else ""
+    st.markdown(f"<div class='ta-header'><h1>{html.escape(title)}</h1>{sub}</div>",
+                unsafe_allow_html=True)
 
 
-def section(label: str, title: str, caption: str | None = None) -> None:
-    """A spacious section start: small orange label, title, optional caption."""
-    st.markdown(f"<div class='ta-section'>{html.escape(label)}</div>", unsafe_allow_html=True)
+def section(title: str, caption: str | None = None) -> None:
+    """A spacious section start: title and optional grey caption."""
     st.markdown(f"### {title}")
     if caption:
         st.caption(caption)
 
 
+def card(key: str):
+    """A white card (bordered container). The key gives it a CSS class."""
+    return st.container(border=True, key=f"ta-card-{key}")
+
+
+def kpi_row(items: list[tuple[str, str]]) -> str:
+    """HTML for the number row at the bottom of a card: [(value, label), ...]."""
+    cells = "".join(f"<div><b>{html.escape(v)}</b><span>{html.escape(label)}</span></div>"
+                    for v, label in items)
+    return f"<div class='ta-kpis'>{cells}</div>"
+
+
 def stat_tiles(items: list[tuple[str, str]]) -> None:
-    """Row of big-number tiles: [(number, label), ...]."""
+    """Row of small white tiles: [(number, label), ...]. Big number, label below."""
     cols = st.columns(len(items))
     for col, (n, label) in zip(cols, items):
         col.markdown(f"<div class='ta-stat'><div class='n'>{n}</div><div class='l'>{label}</div></div>",
@@ -225,9 +266,10 @@ def set_city(trip: Trip, city: str) -> None:
 
 
 def badge_html(label: str) -> str:
-    """A small coloured pill with text (colour is never the only signal)."""
-    colour = BADGE_COLOURS.get(label, "#8A8F98")
-    return f"<span class='ta-badge' style='background:{colour}'>{html.escape(str(label))}</span>"
+    """A small pill with text: dark text on a light tint (colour is never the only signal)."""
+    fg, bg = BADGE_STYLES.get(label, BADGE_STYLES["Not rated"])
+    return (f"<span class='ta-badge' style='color:{fg};background:{bg}'>"
+            f"{html.escape(str(label))}</span>")
 
 
 def facility_state(gym: dict | pd.Series, col: str) -> str:

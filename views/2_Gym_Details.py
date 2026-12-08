@@ -8,6 +8,8 @@ source of the price, and prices submitted by other users.
 
 # AI note: code drafted with Claude (Anthropic, claude.ai)
 # from our project proposal and prompts.
+# Layout reworked with Claude (Anthropic) on 2026-12-08: header card, section
+# titles without labels, light theme.
 
 import pandas as pd
 import streamlit as st
@@ -20,14 +22,14 @@ from utils.geo import estimate_travel_min, haversine_km
 from utils.ui import (trip_widget, badge_html, chf, facility_chips, footer, get_gyms, get_metrics,
                       get_trip, page_header, section, setup_page)
 
-setup_page("Gym details", "📋")
+setup_page("Gym details", ":material/fitness_center:")
 gyms = get_gyms()
 trip = get_trip()
 
 metrics = get_metrics()
 
 st.page_link("views/1_Find_a_Gym.py", label="Back to your results", icon=":material/arrow_back:")
-page_header("Gym details", "Look closer")
+page_header("Look closer", "Every access option for your stay, the fair price and the sources.")
 
 # Gym chooser: default = the gym clicked on the Find page.
 labels = {r.gym_id: f"{r.name} ({CITIES[r.city]['label']})" for r in gyms.itertuples()}
@@ -51,7 +53,7 @@ st.caption(f"{gym['gym_type'].capitalize()} · {'Chain: ' + gym['chain'] if gym[
            f" · {CITIES[gym['city']]['label']}" + (f" · {address}" if address else ""))
 
 # Access options for the current trip
-section("Your stay", "What your stay would cost here")
+section("What your stay would cost here")
 # A local slider: play with the stay length without going back to Find.
 # It writes to the shared trip, so the other pages follow.
 trip_widget(st.slider, "Days in town", trip, "stay_days", "detail_days",
@@ -82,7 +84,7 @@ else:
     st.warning("No price information for this gym yet. Found one? Add it on the 'Add a price' page.")
 
 # How fair is this price?  (the ML model, shown where it matters)
-section("Our model", "How fair is this price?",
+section("How fair is this price?",
         "A regression model predicts what a gym like this one usually costs per month, "
         "from its location, competition, opening hours, facilities and whether it is a chain.")
 c1, c2, c3 = st.columns(3, gap="large")
@@ -113,7 +115,7 @@ if metrics:
 st.plotly_chart(real_vs_fair_scatter(gyms, gym_id), width="stretch")
 
 # Facts
-section("Facts", "Where, when and sources")
+section("Where, when and sources")
 f1, f2 = st.columns(2)
 with f1:
     if gym.get("facility_source"):
@@ -138,7 +140,7 @@ with f2:
 # Community prices + where this gym sits among all gyms
 subs = load_user_prices(gym_id)
 if not subs.empty:
-    section("Community", "Prices reported by users")
+    section("Prices reported by users")
     names = {v: k for k, v in PRICE_TYPES.items()}
     subs["price_type"] = subs["price_type"].map(names)
     st.dataframe(subs[["submitted_at", "price_type", "amount_chf", "source_url", "note"]],
