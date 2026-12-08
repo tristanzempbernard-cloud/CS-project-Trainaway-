@@ -111,7 +111,8 @@ if st.button("Retrain model", type="primary", icon=":material/model_training:", 
     st.success(f"Retrained on {new['n_rows']} gyms ({new['n_community_rows']} from users). "
                f"{new['best_model']}: ±{new_mae[0]:.1f} CHF/month on unseen brands, "
                f"vs ±{new_mae[1]:.1f} for the city-average baseline.")
-  
+# Model charts: how the fair-price model was evaluated and what it learned.
+# The figures are built in utils/charts.py from ml/metrics.json.  
 if metrics:
     section("Model", "How good is the fair-price model?",
             "Error of each model on unseen brands vs. a random split, and what drives the price.")
