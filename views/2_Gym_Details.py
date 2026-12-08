@@ -8,8 +8,6 @@ source of the price, and prices submitted by other users.
 
 # AI note: code drafted with Claude (Anthropic, claude.ai)
 # from our project proposal and prompts.
-# Layout reworked with Claude (Anthropic) on 2026-12-08: header card, section
-# titles without labels, light theme.
 
 import pandas as pd
 import streamlit as st
@@ -62,8 +60,7 @@ st.caption(f"{trip.stay_days} days at {trip.sessions_per_week:g} sessions a week
            f"{trip.sessions} sessions.")
 options = access_options(gym, trip.stay_days, trip.sessions, gym["fair_price_chf"])
 if options:
-    # Answer first, then chart and table in full width (side by side the table
-    # was cut off and the two blocks never had the same height).
+    # Answer first, then chart and table in full width, so the table is not cut off.
     best = options[0]
     st.success(f"**Cheapest: {best['option']}**  \n{chf(best['total_chf'])} in total "
                f"({best['detail']}), i.e. {chf(best['per_session_chf'], 2)} per session.")
@@ -108,7 +105,7 @@ if metrics:
     model_mae = res[metrics["best_model"]]["grouped_cv"]["MAE"]
     base_mae = res["Baseline (city average)"]["grouped_cv"]["MAE"]
     st.caption(
-        f"Honest accuracy: on gym brands it has never seen, the model is off by about "
+        f"Accuracy: on gym brands it has never seen, the model is off by about "
         f"±{model_mae:.0f} CHF/month on average, only a little better than simply using the "
         f"city average (±{base_mae:.0f}). So the badge is a hint, not a verdict: Good value = more "
         f"than {VALUE_THRESHOLD:.0%} below the fair price, Pricey = more than {VALUE_THRESHOLD:.0%} "

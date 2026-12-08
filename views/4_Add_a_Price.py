@@ -9,8 +9,6 @@ gyms without a published price, never replace one.
 # from our project proposal and prompts.
 # Sources:
 # st.form: https://docs.streamlit.io/develop/api-reference/execution-flow/st.form
-# Layout reworked with Claude (Anthropic) on 2026-12-08: header card, form with a
-# full-width accent button, section titles without labels, light theme.
 
 import streamlit as st
 

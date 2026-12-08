@@ -10,8 +10,6 @@ same colours and style.
 # Sources:
 # Plotly Express docs: https://plotly.com/python/plotly-express/
 # Map: go.Scattermap, basemap tiles from CARTO on OpenStreetMap data (no API key needed).
-# Layout reworked with Claude (Anthropic) on 2026-12-08: light Plotly theme,
-# colours from THEME, light carto-positron basemap.
 
 import pandas as pd
 import plotly.express as px

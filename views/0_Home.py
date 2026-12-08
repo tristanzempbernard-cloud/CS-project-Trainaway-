@@ -1,14 +1,5 @@
 """Home page of TrainAway: a personal intro, a city picker and a 10-second estimate.
 
-Problem
-    Travellers, exchange students and interns staying a few days or weeks in
-    one of the ten biggest Swiss cities want to keep training. Prices are
-    scattered across dozens of websites in different formats (day pass,
-    10-entry card, monthly, annual), so people overpay or pick a gym that
-    lacks what they need. TrainAway answers: "Which gym, and which access
-    option, gives me what I need at the lowest total cost for my stay?" and
-    "Is this gym's price fair for what it offers?"
-
 Interactive parts on this page
     * city pills and a clickable price chart, both set the city for the trip
     * stay presets (weekend / 2 weeks / ...) that fill in the trip settings

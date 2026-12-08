@@ -8,10 +8,8 @@ comment next to the value.
 
 # Sources:
 # Coordinates of the main stations come from transport.opendata.ch
-# (/v1/locations), checked on 4 Dec 2026 (Zurich, Bern, St. Gallen) and
-# 6 Dec 2026 (the seven cities added then).
+# (/v1/locations), checked on 4 and 6 Dec 2026.
 # Built with Claude (Anthropic) AI assistance during development
-# Colours (THEME, BADGE_STYLES) for the light layout reworked with Claude on 2026-12-08.
 
 from pathlib import Path
 
@@ -127,8 +125,8 @@ MODEL_GYM_TYPES_PREFIX = ("gym", "crossfit")
 
 # A gym is called "good value" if its real price is at least 15 % below the
 # fair price the model predicts, and "pricey" if 15 % above. Smaller gaps are
-# treated as normal variation. Honest caveat: the model's typical error on
-# unseen brands is larger than 15 % (see docs/about_and_model.md), so the badge is a hint
+# treated as normal variation. Caveat: the model's typical error on
+# unseen brands is larger than 15 % (see README.md), so the badge is a hint
 # for the user, not a verdict.
 VALUE_THRESHOLD = 0.15
 
@@ -154,7 +152,7 @@ LIVE_TRAVEL_TOP_N = 8
 API_TIMEOUT_S = 8
 
 # Look & feel: every colour of the app in one place
-# Light, calm theme (layout reworked on 8 Dec 2026). utils/ui.py turns THEME
+# Light, calm theme. utils/ui.py turns THEME
 # into CSS variables and utils/charts.py uses it for Plotly. The same hex
 # values are repeated in .streamlit/config.toml, because TOML can't import Python.
 THEME = {

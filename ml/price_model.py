@@ -172,7 +172,7 @@ def evaluate_and_train(gyms: pd.DataFrame,
     best_model = clone(build_models()[best_name]).fit(X, y)
 
     # Fair price of each priced gym = prediction from the fold where its
-    # brand was NOT in the training data (out-of-fold). That is the honest
+    # brand was NOT in the training data (out-of-fold). That is the
     # answer to "what would a gym like this normally cost?".
     oof_best = oof[best_name]
     fair = {gid: round(float(p), 2) for gid, p in zip(df["gym_id"], oof_best)}
@@ -260,7 +260,7 @@ def value_label(real: float | None, fair: float | None) -> str:
 def add_fair_prices(gyms: pd.DataFrame, bundle: dict | None, metrics: dict | None) -> pd.DataFrame:
     """Add fair_price_chf, value_gap_pct and value_label columns to a gym table.
 
-    * priced gyms: out-of-fold prediction from metrics.json (honest, see above)
+    * priced gyms: out-of-fold prediction from metrics.json (see above)
     * gyms without a published price: prediction of the final model, shown
       as an estimate only
     * studios / martial arts (out of model scope), or gyms we know too

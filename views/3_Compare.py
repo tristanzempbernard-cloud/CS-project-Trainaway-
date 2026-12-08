@@ -7,8 +7,6 @@ prices, fair price, facilities and travel time.
 
 # AI note: code drafted with Claude (Anthropic, claude.ai)
 # from our project proposal and prompts.
-# Layout reworked with Claude (Anthropic) on 2026-12-08: header card,
-# light theme.
 
 import pandas as pd
 import streamlit as st

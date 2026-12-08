@@ -10,8 +10,6 @@ Every page starts with `setup_page(...)` and gets its data from
 # Streamlit caching: https://docs.streamlit.io/develop/concepts/architecture/caching
 # Custom CSS via st.markdown(unsafe_allow_html=True): Streamlit docs + community
 # forum examples. Font: Inter (Google Fonts), SIL Open Font License.
-# Layout reworked with Claude (Anthropic) on 2026-12-08: light theme, top
-# menu as pills, header card, stat tiles, result cards, colours from THEME.
 
 import html
 
@@ -315,8 +313,8 @@ def trip_widget(widget, label: str, trip: Trip, attr: str, key: str, **kwargs):
     """Show a widget bound to one trip setting, so it keeps its value.
 
     Each widget gets a fixed key and reads its value from session_state. Without a key,
-    Streamlit rebuilds a widget whose default value changed, which made the sliders jump
-    back after you let go. If another page or a preset changed the trip, the widget is
+    Streamlit rebuilds a widget whose default value changed, so a slider would jump back
+    after the user lets go. If another page or a preset changed the trip, the widget is
     updated to match before it is drawn.
     """
     value = getattr(trip, attr)

@@ -1,4 +1,4 @@
-# Light, calm theme (layout reworked with Claude on 2026-12-08).
+# Light, calm theme.
 # Same colours as THEME in utils/constants.py: light grey page, white cards,
 # dark green-black text and one dark lake-blue accent.
 [theme]

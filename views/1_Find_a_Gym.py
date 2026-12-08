@@ -10,8 +10,6 @@ only collects inputs and displays results.
 
 # AI note: code drafted with Claude (Anthropic, claude.ai)
 # from our project proposal and prompts.
-# Layout reworked with Claude (Anthropic) on 2026-12-08: header card, form in a
-# white card, result cards in a 3-column grid with a cost / travel / score row.
 
 import streamlit as st
 
