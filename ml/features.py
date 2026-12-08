@@ -5,7 +5,7 @@ the pages all derive features in exactly the same way (one definition = no
 training/serving mismatch).
 """
 
-# AI note: code drafted with Claude (Anthropic, claude.ai), 4-6 Dec 2026,
+# AI note: code drafted with Claude (Anthropic, claude.ai)
 # from our project proposal and prompts.
 
 import numpy as np
