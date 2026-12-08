@@ -22,7 +22,7 @@ gyms = get_gyms()
 trip = get_trip()
 st.session_state.setdefault("compare_ids", [])
 
-page_header("Compare gyms side by side",
+page_header(" ","Compare gyms side by side",
             f"For your trip: {trip.stay_days} days, {trip.sessions} sessions, "
             f"staying near {trip.place_name}.")
 
