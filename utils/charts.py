@@ -5,7 +5,7 @@ the figure code here means the pages stay short and all charts share the
 same colours and style.
 """
 
-# AI note: code drafted with Claude (Anthropic, claude.ai), 4-6 Dec 2026,
+# AI note: code drafted with Claude (Anthropic, claude.ai)
 # from our project proposal and prompts.
 # Sources:
 # Plotly Express docs: https://plotly.com/python/plotly-express/
