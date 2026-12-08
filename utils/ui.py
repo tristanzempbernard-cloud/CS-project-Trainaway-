@@ -4,7 +4,7 @@ Every page starts with `setup_page(...)` and gets its data from
 `get_gyms()`. Caching and all custom CSS live here so pages don't repeat it.
 """
 
-# AI note: code drafted with Claude (Anthropic, claude.ai), 4-6 Dec 2026,
+# AI note: code drafted with Claude (Anthropic, claude.ai)
 # from our project proposal and prompts.
 # Sources:
 # Streamlit caching: https://docs.streamlit.io/develop/concepts/architecture/caching
