@@ -20,8 +20,6 @@ Interactive parts on this page
 # Sources:
 # Plotly selection events in Streamlit:
 # https://docs.streamlit.io/develop/api-reference/charts/st.plotly_chart
-# Layout reworked with Claude (Anthropic) on 2026-12-08: header card instead of
-# the hero block, section titles without labels, white cards with a number row.
 
 from dataclasses import replace
 
