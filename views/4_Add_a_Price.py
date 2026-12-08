@@ -5,7 +5,7 @@ checked, saved in user_prices and shown on the gym's page. They only fill in
 gyms without a published price, never replace one.
 """
 
-# AI note: code drafted with Claude (Anthropic, claude.ai), 4-6 Dec 2026,
+# AI note: code drafted with Claude (Anthropic, claude.ai)
 # from our project proposal and prompts.
 # Sources:
 # st.form: https://docs.streamlit.io/develop/api-reference/execution-flow/st.form
