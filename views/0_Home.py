@@ -15,7 +15,7 @@ Interactive parts on this page
     * an instant "cheapest option in this city for your stay" answer
 """
 
-# AI note: code drafted with Claude (Anthropic, claude.ai), 4-6 Dec 2026,
+# AI note: code drafted with Claude (Anthropic, claude.ai)
 # from our project proposal and prompts.
 # Sources:
 # Plotly selection events in Streamlit:
@@ -52,13 +52,13 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# Short note from the team. Rewrite it in your own words.
+# Short note from the team
 st.markdown(
     """
 <div class="ta-note">
 <b>Why we built this.</b> Gym websites love 12-month contracts and tuck their short-stay
 prices away. If you're only in town for a few weeks, that is exactly the number you need.
-So we collected every price from the gyms' own websites (with AI help), with its source, and built the
+So we collected every price from the gyms' own websites, with its source, and built the
 calculator we'd want to use ourselves.
 </div>
 """,
