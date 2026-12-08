@@ -24,13 +24,13 @@ Something to share with the team. Who does which part is up to you: replace [Mem
 
 | Time | Who speaks | Screen and what to click | What to say (in your own words) |
 |---|---|---|---|
-| 0:00–0:30 | [Member A] | **Home**. Scroll slowly over the hero and the "Plan your stay" box. | The problem. You are in Zürich for six weeks and want to train. Gyms publish prices in different ways (day pass, 10-entry card, month, 12-month contract). TrainAway answers two questions: which gym and pass is cheapest for *this* stay, and is the price fair for what the gym offers? |
+| 0:00–0:30 | [Member A] | **Home**. Scroll slowly over the header card and the "Plan your stay" box. | The problem. You are in Zürich for six weeks and want to train. Gyms publish prices in different ways (day pass, 10-entry card, month, 12-month contract). TrainAway answers two questions: which gym and pass is cheapest for *this* stay, and is the price fair for what the gym offers? |
 | 0:30–0:50 | [Member A] | **Home**. Click a city on the city chart. | The data. 248 gyms in Switzerland's ten largest cities, from OpenStreetMap. Prices come from each gym's own website and were collected with AI help, each with its source link. Everything sits in a SQLite database. Live travel times come from the transport.opendata.ch API. |
 | 0:50–1:40 | [Member B] | **Find a gym**. Pick Zürich, set the location near ETH, 42 days, 3 sessions a week, "Must have" Free weights. Open "More filters" and set the budget to 300. Click **Find my gym**. | You tell the app where you stay, how long and how often you train. It compares every pass at every gym for the whole stay. Point at the top card: for six weeks, monthly passes beat a 12-month contract. |
 | 1:40–2:00 | [Member B] | **Map** tab, then **Get live public-transport times**. | Green means cheaper than the model expects, red means more expensive. The travel times are now real public-transport times. |
 | 2:00–2:20 | [Member C] | Click **Details** on one gym. Show the cost chart and the source link. | All options for this stay in one chart, plus where each price comes from. |
 | 2:20–2:30 | [Member C] | (Optional, cut if over time.) Click **Compare** on two gyms. | Two gyms side by side. |
-| 2:30–3:15 | [Member D] | On the Details page: **How fair is this price?** Then **Add a price**: submit one example price, open the **Data & model** panel and click **Retrain model**. | The model, see "Key numbers" below. Users can add prices because no API publishes them. A new price is validated, stored, used right away for gyms without a price, and the model can be retrained on it. |
+| 2:30–3:15 | [Member D] | On the Details page: **How fair is this price?** Then **Add a price**: submit one example price, scroll to **What TrainAway knows right now** and click **Retrain model**. | The model, see "Key numbers" below. Users can add prices because no API publishes them. A new price is validated, stored, used right away for gyms without a price, and the model can be retrained on it. |
 | 3:15–3:45 | [Member E] | Slide or screen with the **contribution matrix** (`docs/contributions_and_ai.md`), then the **list of aids** slide. | Who did what. AI (Claude) was used as an aid: it helped collect the prices and drafted code, which is cited in every file. Reflection: it saved the most time on boilerplate and data collection, and needed the most checking on the model evaluation. |
 | 3:45–3:55 | [Member A] | **Home** | Close: "TrainAway: keep training while you travel, without overpaying." |
 
@@ -60,11 +60,11 @@ We test it on chains it has never seen, which is the hard and honest case. Price
 **Why GroupKFold by brand instead of a random split?**
 A chain charges the same price in every branch. With a random split, other branches of the same chain sit in the training data, so the model just remembers the price. That's why the random split looks better (MAE 14.6 instead of 20.3).
 
-**Your biggest coefficient says gyms *without* free weights cost 31 CHF more. Why?**
-Most of those gyms are Kieser Training (10 of 16), an expensive machine-only concept. The coefficient picks up the brand, not the equipment. It's a good example of why you should read coefficients carefully.
+**Your biggest coefficient says gyms not known to have free weights cost 31 CHF more. Why?**
+Of the 12 such gyms in the training data, 10 are Kieser Training, an expensive machine-only concept. The coefficient picks up the brand, not the equipment. It's a good example of why you should read coefficients carefully.
 
 **How does the cost calculation work?**
-For each gym, every pass type is priced for the whole stay. The sign-up fee is added only to monthly-billed options. The app then picks the cheapest option per gym and ranks the gyms by cost, travel time, value and the facilities you need.
+For each gym, every pass type is priced for the whole stay. The sign-up fee is added only to monthly-billed options. The app then picks the cheapest option per gym, drops gyms without the facilities you need and ranks the rest by cost, travel time and value.
 
 **Where does the data come from, and how do you know it is correct?**
 From each gym's own website, collected with AI help on 4 and 6 Dec 2026, with the source link stored for every price. Unknown facilities stay unknown rather than guessed. Users can add missing prices.

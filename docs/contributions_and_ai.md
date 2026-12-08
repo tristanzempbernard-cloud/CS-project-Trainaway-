@@ -28,7 +28,7 @@ responsible for each area.
    list) and recorded prices, facilities and opening hours, saving the source URL and date for every
    row. Rules given: no estimated or invented values, promo prices not used as the main price,
    blanks for unknown values. A sample was spot-checked against the source URLs.
-2. **Code.** Claude drafted the code of every file. Each file has a short AI note at the top.
+2. **Code.** Claude drafted the code of every file. Each source file cites this in a comment at the top (the empty `__init__.py` package files excepted).
 3. **Documentation.** README, this file and the video script were drafted with Claude and edited by the team.
 4. **Layout rework (8 Dec 2026).** After review, Claude reworked the look of the app: light theme,
    a menu bar with rounded menu items, a white header card on every page, stat tiles, result cards in a

@@ -87,7 +87,7 @@ def _preprocessor(features: list[str]) -> ColumnTransformer:
 
 
 def build_models(features: list[str] = ALL_FEATURES) -> dict[str, object]:
-    """Return the two candidate models (untrained)."""
+    """Return the two candidate ML models (untrained); the baseline is computed separately."""
     return {
         "Ridge regression": Pipeline([
             ("prep", _preprocessor(features)),
@@ -96,7 +96,7 @@ def build_models(features: list[str] = ALL_FEATURES) -> dict[str, object]:
         ]),
         "Random Forest": Pipeline([
             ("prep", _preprocessor(features)),
-            # Shallow trees + min 3 samples per leaf: with ~70 rows, deep
+            # Shallow trees + min 3 samples per leaf: with ~160 rows, deep
             # trees would memorise individual gyms (overfitting).
             ("model", RandomForestRegressor(n_estimators=300, max_depth=5,
                                             min_samples_leaf=3,

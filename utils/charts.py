@@ -9,7 +9,7 @@ same colours and style.
 # from our project proposal and prompts.
 # Sources:
 # Plotly Express docs: https://plotly.com/python/plotly-express/
-# Map tiles: OpenStreetMap (no API key needed), via px.scatter_map.
+# Map: go.Scattermap, basemap tiles from CARTO on OpenStreetMap data (no API key needed).
 # Layout reworked with Claude (Anthropic) on 2026-12-08: light Plotly theme,
 # colours from THEME, light carto-positron basemap.
 

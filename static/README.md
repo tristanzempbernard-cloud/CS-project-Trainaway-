@@ -5,7 +5,7 @@ The app shows it behind every page, under a light veil so text stays readable.
 Without a file the page simply stays light grey.
 
 - Size: about 1920 px wide, JPG or WebP, ideally under 500 KB (it loads on every visit).
-- A calm photo with little detail works best (sky, mountains, fog).
+- A calm photo with little detail works best, so text on top stays readable.
 - Use a picture you may use (own photo, or Unsplash / Pexels licence) and name its
   source in the README credits.
 

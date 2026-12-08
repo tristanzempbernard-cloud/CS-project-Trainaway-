@@ -4,7 +4,7 @@ The pages and the model don't write SQL themselves, they call the functions
 below, so the schema stays in one place.
 
 Tables
-    gyms         one row per gym: hand-collected prices + facilities from
+    gyms         one row per gym: prices + facilities (collected with AI assistance) from
                  data/gyms_prices.csv, plus derived features (ml/features.py)
     user_prices  prices submitted by app users through the "Add a price" form
     api_cache    raw JSON answers from external APIs, so the app keeps working
@@ -214,7 +214,7 @@ def community_monthly_prices() -> dict[str, float]:
 
     Only the newest submission of each price type counts. The same rule as
     for published prices (ml/features.monthly_price) is applied, so community
-    prices are comparable with the hand-collected ones.
+    prices are comparable with the ones collected with AI assistance.
     """
     subs = load_user_prices()
     result: dict[str, float] = {}
@@ -259,7 +259,7 @@ def cache_put(key: str, payload: object) -> None:
 
 
 def db_stats() -> dict[str, int]:
-    """Row counts for the About page."""
+    """Row counts for the Home and Add a price pages."""
     with get_conn() as conn:
         return {
             "gyms": conn.execute("SELECT COUNT(*) FROM gyms").fetchone()[0],

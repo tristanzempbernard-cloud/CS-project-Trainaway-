@@ -44,11 +44,10 @@ in line with comparable gyms.
 **Facilities have three states:** ✓ the gym says it has it · ✗ the gym's own facility list is
 shown and it is *not* on it · ? the gym doesn't say. We never guess.
 
-**Known gaps:** 85 gyms publish no price; Lugano (6 gyms) and Lucerne (12) are thin because few
+**Known gaps:** 83 gyms publish no price; Lugano (6 gyms in total) and Lucerne (12) are thin because few
 gyms there publish prices online; Kieser only publishes a recommended price; chain gyms mostly
 charge the same price everywhere, except Activ Fitness (3 price categories) and PureGym (price
-per gym). Only gyms inside each city's own municipality are listed. Full collection notes:
-`data/gyms_raw_NOTES.md` in the project files.
+per gym). Only gyms inside each city's own municipality are listed.
 
 ## Fair-price model
 
@@ -56,7 +55,7 @@ per gym). Only gyms inside each city's own municipality are listed. Full collect
 12-month contract rate, or, as a last resort, the flexible monthly price).
 **Features (X):** distance to the main station, number of other gyms within 1 km, opening hours
 per week, chain vs. independent, free weights, machines, group classes, sauna, 24/7, CrossFit,
-premium/women-only, city. Each facility flag also gets a "known" flag, so unknown is not read as "no".
+premium/women-only, city. An unknown facility counts as 0 in the model; the app still shows it as unknown.
 **Data:** 157 gyms with open gym access and a known price, from 32 brands (studios and
 martial-arts schools excluded because they sell sessions). Prices range from 39 to 186 CHF/month
 (mean 74).

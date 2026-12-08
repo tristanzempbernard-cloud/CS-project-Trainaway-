@@ -58,7 +58,7 @@ views/
   1_Find_a_Gym.py       short form + "Find my gym" → List | Map | Table, live travel times
   2_Gym_Details.py      (opens from a gym card) cost per option, "How fair is this price?", sources
   3_Compare.py          2–3 gyms side by side
-  4_Add_a_Price.py      add a price (writes to SQLite) + "Data & model" panel with retrain
+  4_Add_a_Price.py      add a price (writes to SQLite) + "What TrainAway knows right now" with retrain
 data/
   gyms_prices.csv       248 gyms in 10 cities, collected with AI assistance, sample spot-checked against source URLs (source URL + date per row)
   db.py                 ALL SQL: tables gyms, user_prices, api_cache, meta
@@ -76,7 +76,8 @@ utils/
   charts.py             all Plotly figures
   ui.py                 page setup, caching, small display helpers
 tests/test_core.py      automated tests
-docs/                   video script, contribution matrix and GenAI declaration
+docs/                   proposal, project and model background, video brief and script, contribution matrix
+                        and GenAI declaration, screenshots
 ```
 
 ## Data sources
@@ -109,10 +110,10 @@ submitted through *Add a price* is used only for a gym that publishes no price, 
 - **Features:** distance to main station, other gyms within 1 km, opening hours per week, chain,
   free weights, machines, classes, sauna, 24/7, CrossFit, premium/women-only, city.
 - **Data:** 157 gyms with open gym access and a known price, 32 brands, 10 cities (studios and
-  martial-arts schools excluded because they sell sessions). Lugano (2) and Lucerne (6) are thin.
+  martial-arts schools excluded because they sell sessions). Lugano (2 gyms in the training data) and Lucerne (6) are thin.
 - **Facility data:** each flag is 1 (the gym says it has it), 0 (the gym's own facility list does not
-  include it) or blank (unknown). The model fills unknown with 0 and also gets a `*_known` flag, so
-  "unknown" is not mistaken for "no". The app shows ✓ / ✗ / ? accordingly.
+  include it) or blank (unknown). The model treats unknown as 0; the app keeps the difference and
+  shows ✓ / ✗ / ? accordingly.
 - **Models:** city-average baseline, Ridge regression, Random Forest (scikit-learn pipelines).
 - **Validation:** GroupKFold by brand (a chain is never in train and test at the same time, because
   chains charge the same price everywhere); random 5-fold KFold reported for comparison.
@@ -126,8 +127,8 @@ submitted through *Add a price* is used only for a gym that publishes no price, 
 **Honest reading:** on brands it has never seen, Ridge is only about 3 % better than the city-average
 baseline. On a random split the models look much better (Random Forest 43 % better) because they
 partly learn each chain's price from its other locations. On the first, 3-city dataset (71 gyms)
-Ridge was 13 % better than the baseline; adding seven cities brought in new regional brands whose
-prices the features cannot explain, so the honest gap shrank. The biggest remaining limitation is
+Ridge was 13 % better than the baseline; most gyms from the seven added cities are studios of
+chains already in the data, so they add little new information about unseen brands and the honest gap shrank. The biggest remaining limitation is
 facility data: for about 60 % of gyms sauna and pool are still unknown. The value badge uses each
 gym's out-of-fold prediction, so a gym is never judged by a model that saw its own brand. All
 numbers are computed from the real data; `docs/about_and_model.md` explains them; retrain with `python -m ml.price_model`.
@@ -143,7 +144,7 @@ Aalo Lens on [Unsplash](https://unsplash.com/photos/uYnHRrm63uo) (Unsplash Licen
 
 ## Contributions and use of generative AI
 
-Every source file has a short AI note at the top, following the brief's rule that AI-generated
+Every source file (except the empty `__init__.py` package files) cites the AI assistance in a comment at the top, following the brief's rule that AI-generated
 code must be cited in the source code.
 
 See `docs/contributions_and_ai.md` for the contribution
@@ -161,6 +162,6 @@ matrix and the full GenAI declaration. In short:
 | 3 | Visualisations | Map coloured by value; cost-per-option bar chart; real vs fair scatter; feature importance; Ridge coefficients; model vs baseline chart; compare chart |
 | 4 | User interaction | Find inputs (location, stay, sessions, facilities, budget, travel time), live travel button, compare, add-a-price form (used in the ranking at once), retrain button on the Add a price page |
 | 5 | Own ML model | `ml/price_model.py`, metrics in `docs/about_and_model.md` |
-| 6 | Commented code | File headers (purpose, owner, AI note, sources), docstrings, "why" comments |
+| 6 | Commented code | File headers (purpose, AI note, sources), docstrings, "why" comments |
 | 7 | Contributions | `docs/about_and_model.md`, `docs/contributions_and_ai.md` |
 | 8 | 4-minute video | Script and shot list in `docs/video_script.md` |

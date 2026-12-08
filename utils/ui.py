@@ -386,4 +386,4 @@ def footer() -> None:
     st.caption("Prices and facilities from each gym's own website "
                "(4 and 6 Dec 2026, source link per gym). Map data © OpenStreetMap contributors, "
                "map tiles © CARTO. Travel times: transport.opendata.ch. "
-               "HSG Fundamentals of Computer Science group project, built with AI assistance.")
+               "HSG Fundamentals and Methods of Computer Science group project, built with AI assistance.")

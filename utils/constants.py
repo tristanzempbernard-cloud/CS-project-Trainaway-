@@ -25,7 +25,7 @@ CSV_PATH = DATA_DIR / "gyms_prices.csv"
 MODEL_PATH = ML_DIR / "model.pkl"
 METRICS_PATH = ML_DIR / "metrics.json"
 
-# Cities covered by our hand-collected dataset
+# Cities covered by our dataset (collected with AI assistance)
 # The ten most populous Swiss cities (Swiss Federal Statistical Office).
 # Ordered by population so the dropdown starts with the biggest city.
 # The "centre" is the main railway station. We use it for the feature
@@ -109,7 +109,7 @@ LANDMARKS = {
 # Facilities
 # Column name in the CSV and the label shown to the user.
 # In the data 1 = the gym says it has it, 0 = the gym's own facility list is
-# shown and this is not on it, blank = unknown (see data/gyms_raw_NOTES).
+# shown and this is not on it, blank = unknown.
 FACILITIES = {
     "free_weights": "Free weights",
     "machines": "Machines",
@@ -137,7 +137,7 @@ CV_FOLDS = 5               # 5-fold CV: standard choice for small datasets
 
 # Ranking weights (Find page). They must add up to 1.
 # Price matters most for travellers on a budget; travel time second;
-# the value badge is a tie-breaker between similarly priced gyms.
+# value for money counts least.
 RANK_WEIGHTS = {"cost": 0.5, "travel": 0.3, "value": 0.2}
 
 # Travel-time estimate used when the live API is not used / unreachable

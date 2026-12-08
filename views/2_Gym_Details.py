@@ -112,7 +112,8 @@ if metrics:
         f"±{model_mae:.0f} CHF/month on average, only a little better than simply using the "
         f"city average (±{base_mae:.0f}). So the badge is a hint, not a verdict: Good value = more "
         f"than {VALUE_THRESHOLD:.0%} below the fair price, Pricey = more than {VALUE_THRESHOLD:.0%} "
-        f"above. The fair price for this gym comes from a model that did not see its brand.")
+        f"above. For gyms with a published price, the fair price comes from a model that did not "
+        f"see the gym's brand.")
 st.plotly_chart(real_vs_fair_scatter(gyms, gym_id), width="stretch")
 
 # Facts

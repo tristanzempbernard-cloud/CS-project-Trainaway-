@@ -1,6 +1,6 @@
 """Compare page: 2-3 gyms side by side for the user's stay.
 
-The user picks gyms here or with "+ Compare" on the Find page. We show the
+The user picks gyms here or with "Compare" on the Find page. We show the
 cheapest total cost for the stay as a bar chart and a side-by-side table of
 prices, fair price, facilities and travel time.
 """
@@ -33,7 +33,7 @@ labels = {r.gym_id: f"{r.name} ({CITIES[r.city]['label']})" for r in gyms.itertu
 # on every rerun would make Streamlit treat it as a new widget, which drops
 # the user's next pick and closes the dropdown. Streamlit forgets widget state
 # when the user leaves the page, so we refill it from compare_ids (which the
-# Find page's "+ Compare" button also fills) whenever it is missing.
+# Find page's "Compare" button also fills) whenever it is missing.
 if "compare_pick" not in st.session_state:
     st.session_state["compare_pick"] = [g for g in st.session_state["compare_ids"]
                                         if g in labels][:3]
@@ -42,7 +42,7 @@ chosen = st.multiselect("Choose 2 or 3 gyms", list(labels), key="compare_pick",
 st.session_state["compare_ids"] = list(chosen)
 
 if len(chosen) < 2:
-    st.info("Pick at least two gyms (or use '+ Compare' on the Find page).")
+    st.info("Pick at least two gyms (or use 'Compare' on the Find page).")
     footer()
     st.stop()
 

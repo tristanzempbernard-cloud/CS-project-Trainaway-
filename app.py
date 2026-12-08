@@ -19,7 +19,7 @@ Problem
 
 # Sources:
 # st.navigation: https://docs.streamlit.io/develop/api-reference/navigation/st.navigation
-# Build with Claude (Anthropic) AI assistance during development
+# Built with Claude (Anthropic) AI assistance during development
 
 import streamlit as st
 

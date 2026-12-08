@@ -1,6 +1,6 @@
 """Client for OpenStreetMap's Overpass API: all gyms around a location.
 
-Our hand-collected dataset only covers gyms whose prices we could check.
+Our dataset (collected with AI assistance) lists 248 gyms.
 OpenStreetMap knows more fitness centres. On the map we show those extra
 gyms as grey dots, so the user sees the full picture ("there are also these
 gyms, but we have no prices for them").
