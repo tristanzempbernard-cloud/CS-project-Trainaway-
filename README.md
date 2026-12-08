@@ -138,7 +138,8 @@ Light, calm theme (reworked on 8 Dec 2026): a menu bar with rounded menu items a
 header card on every page, small stat tiles, one dark blue accent colour and Inter as the only font.
 A personal note on the home page, clickable city chart, stay-length presets, a "quick answer" card,
 sortable results as cards in a 3-column grid with facility chips, and a cost-vs-stay-length curve on
-each gym page. Map basemap: CARTO Positron.
+each gym page. Map basemap: CARTO Positron. Background photo: "Modern gym with treadmills and large windows" by
+Aalo Lens on [Unsplash](https://unsplash.com/photos/uYnHRrm63uo) (Unsplash License).
 
 ## Contributions and use of generative AI
 

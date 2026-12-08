@@ -11,3 +11,6 @@ Without a file the page simply stays light grey.
 
 Code: `_background_css()` in `utils/ui.py`; serving is switched on in
 `.streamlit/config.toml` (`enableStaticServing = true`).
+
+Current photo: "Modern gym with treadmills and large windows" by Aalo Lens on Unsplash
+(Unsplash License): https://unsplash.com/photos/uYnHRrm63uo

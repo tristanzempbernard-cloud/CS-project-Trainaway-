@@ -10,6 +10,7 @@ Every page starts with `setup_page(...)` and gets its data from
 # Streamlit caching: https://docs.streamlit.io/develop/concepts/architecture/caching
 # Custom CSS via st.markdown(unsafe_allow_html=True): Streamlit docs + community
 # forum examples. Font: Inter (Google Fonts), SIL Open Font License.
+# Layout reworked with Claude (Anthropic) on 2026-12-08: light theme, top
 # menu as pills, header card, stat tiles, result cards, colours from THEME.
 
 import html
