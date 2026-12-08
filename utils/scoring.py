@@ -4,10 +4,9 @@ Turns the user's inputs (where they stay, how long, how often, what they
 need, budget) into a ranked table. The page only displays the result.
 """
 
-# AI note: code drafted with Claude (Anthropic, claude.ai), 4-6 Dec 2026,
-# from our project proposal and prompts.
 # Sources:
 # Min-max normalisation: course unit FCS-BWL-08 (Data Science 1).
+# Built with Claude (Anthropic) AI assistance during development 
 
 from dataclasses import dataclass, field
 
@@ -21,7 +20,7 @@ from utils.geo import estimate_travel_min, haversine_km
 
 @dataclass
 class Trip:
-    """Everything the user tells us about their stay (kept in session state)."""
+# Everything the user tells us about their stay (kept in session state).
     city: str = "Zurich"
     place_name: str = "Zürich HB (main station)"
     lat: float = 47.378176
@@ -39,7 +38,7 @@ class Trip:
 
 
 def _minmax_good_low(values: pd.Series) -> pd.Series:
-    """Scale to 0..1 where the LOWEST value gets 1 (cheap / close = good)."""
+# Scale to 0..1 where the LOWEST value gets 1 (cheap / close = good).
     lo, hi = values.min(), values.max()
     if pd.isna(lo) or hi == lo:
         return pd.Series(1.0, index=values.index)
@@ -94,3 +93,4 @@ def rank_gyms(gyms: pd.DataFrame, trip: Trip,
                           + RANK_WEIGHTS["travel"] * travel_score
                           + RANK_WEIGHTS["value"] * value_score)).round(0)
     return df.sort_values(["score", "total_cost_chf"], ascending=[False, True]).reset_index(drop=True)
+    # Highest score first; if two scores are equal, the cheaper gym wins
