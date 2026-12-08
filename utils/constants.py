@@ -11,6 +11,7 @@ comment next to the value.
 # (/v1/locations), checked on 4 Dec 2026 (Zurich, Bern, St. Gallen) and
 # 6 Dec 2026 (the seven cities added then).
 # Built with Claude (Anthropic) AI assistance during development
+# Colours (THEME, BADGE_STYLES) for the light layout reworked with Claude on 2026-12-08.
 
 from pathlib import Path
 
@@ -152,12 +153,45 @@ WALK_ONLY_BELOW_KM = 1.0
 LIVE_TRAVEL_TOP_N = 8
 API_TIMEOUT_S = 8
 
-# Colours (value badge) reused by charts and the map. Tuned for the dark
-# theme: bright enough on charcoal, and each badge also carries its text.
+# Look & feel: every colour of the app in one place
+# Light, calm theme (layout reworked on 8 Dec 2026). utils/ui.py turns THEME
+# into CSS variables and utils/charts.py uses it for Plotly. The same hex
+# values are repeated in .streamlit/config.toml, because TOML can't import Python.
+THEME = {
+    "bg": "#F6F7F8",           # page background
+    "surface": "#FFFFFF",      # cards, header, tiles
+    "text": "#14201C",         # main text
+    "text_muted": "#6B756F",   # captions, sub-lines (4.5:1 on the page background)
+    "border": "#E4E8E4",       # hairlines around cards and under the menu
+    # Accent: dark lake blue. Buttons, active menu item, highlighted bars.
+    # 10.3:1 contrast with white text (WCAG AAA).
+    "accent": "#1E4361",
+    "accent_hover": "#16334A",
+    "accent_tint": "#E6EDF3",  # light background for the active menu item
+    # Signal: muted teal-green for "good" things (Good value badge, cheapest).
+    "signal": "#2A9D8F",
+    "signal_text": "#1F6F66",  # 5.2:1 on signal_tint
+    "signal_tint": "#E3F3F0",
+    "muted_mark": "#C9D0D6",   # "other" bars and reference lines in charts
+    "grid": "#EDF0ED",         # chart grid lines
+}
+
+# Colours (value badge) reused by charts and the map. Mid-tone so the dots
+# stand out on the light map; good vs. pricey stays apart for red-green colour
+# blindness. Each badge also carries its text, so colour is never the only signal.
 BADGE_COLOURS = {
-    "Good value": "#3DDC97",
-    "Fair price": "#F2C14E",
-    "Pricey": "#FF5D5D",
-    "Estimate only": "#8A8F98",
-    "Not rated": "#5A5F69",
+    "Good value": THEME["signal"],
+    "Fair price": "#E9A23B",
+    "Pricey": "#C8443A",
+    "Estimate only": "#9AA3AA",
+    "Not rated": "#C5CBD0",
+}
+# Badge pills in the text: (text colour, light background). All pairs have
+# at least 5:1 contrast.
+BADGE_STYLES = {
+    "Good value": (THEME["signal_text"], THEME["signal_tint"]),
+    "Fair price": ("#8A5A0B", "#FBF0DC"),
+    "Pricey": ("#A3352C", "#FBE8E5"),
+    "Estimate only": ("#55606A", "#EDF0F2"),
+    "Not rated": ("#55606A", "#EDF0F2"),
 }

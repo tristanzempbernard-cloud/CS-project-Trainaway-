@@ -1,12 +1,26 @@
-# Dark, warm theme. Colours chosen to feel like a dimly lit gym at night:
-# charcoal background, chalk-white text, one warm orange accent.
+# Light, calm theme (layout reworked with Claude on 2026-12-08).
+# Same colours as THEME in utils/constants.py: light grey page, white cards,
+# dark green-black text and one dark lake-blue accent.
 [theme]
-base = "dark"
-primaryColor = "#FF8A3D"
-backgroundColor = "#111214"
-secondaryBackgroundColor = "#1C1E23"
-textColor = "#ECE8E1"
-font = "sans serif"
+base = "light"
+primaryColor = "#1E4361"
+backgroundColor = "#F6F7F8"
+secondaryBackgroundColor = "#F6F7F8"
+textColor = "#14201C"
+linkColor = "#1E4361"
+borderColor = "#E4E8E4"
+dataframeBorderColor = "#E4E8E4"
+dataframeHeaderBackgroundColor = "#F6F7F8"
+showWidgetBorder = true
+greenColor = "#1F6F66"
+greenBackgroundColor = "#E3F3F0"
+# Inter from Google Fonts; utils/ui.py adds a system-font fallback in CSS.
+font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+headingFontWeights = [700, 650, 600]
+baseRadius = "10px"
+buttonRadius = "12px"
+metricValueFontWeight = 650
+chartCategoricalColors = ["#257DE0", "#F47230", "#00B894", "#F2A600", "#EE7FAC", "#6A4CE2"]
 
 [server]
 headless = true
