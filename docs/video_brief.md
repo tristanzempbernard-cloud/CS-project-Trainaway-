@@ -25,9 +25,9 @@ Something to share with the team. Who does which part is up to you: replace [Mem
 | Time | Who speaks | Screen and what to click | What to say (in your own words) |
 |---|---|---|---|
 | 0:00–0:30 | [Member A] | **Home**. Scroll slowly over the header card and the "Plan your stay" box. | The problem. You are in Zürich for six weeks and want to train. Gyms publish prices in different ways (day pass, 10-entry card, month, 12-month contract). TrainAway answers two questions: which gym and pass is cheapest for *this* stay, and is the price fair for what the gym offers? |
-| 0:30–0:50 | [Member A] | **Home**. Click a city on the city chart. | The data. 248 gyms in Switzerland's ten largest cities, from OpenStreetMap. Prices come from each gym's own website and were collected with AI help, each with its source link. Everything sits in a SQLite database. Live travel times come from the transport.opendata.ch API. |
+| 0:30–0:50 | [Member A] | **Home**. Click a city on the city chart. | The data. 248 gyms in Switzerland's ten largest cities, mainly from OpenStreetMap. Prices come from each gym's own website and were collected with AI help, each with its source link. Everything sits in a SQLite database. Live travel times come from the transport.opendata.ch API. |
 | 0:50–1:40 | [Member B] | **Find a gym**. Pick Zürich, set the location near ETH, 42 days, 3 sessions a week, "Must have" Free weights. Open "More filters" and set the budget to 300. Click **Find my gym**. | You tell the app where you stay, how long and how often you train. It compares every pass at every gym for the whole stay. Point at the top card: for six weeks, monthly passes beat a 12-month contract. |
-| 1:40–2:00 | [Member B] | **Map** tab, then **Get live public-transport times**. | Green means cheaper than the model expects, red means more expensive. The travel times are now real public-transport times. |
+| 1:40–2:00 | [Member B] | **List** tab: click **Get live public-transport times**, then switch to the **Map** tab. | The travel times are now real public-transport times. Teal means cheaper than our model expects, red means more expensive, amber is about right. |
 | 2:00–2:20 | [Member C] | Click **Details** on one gym. Show the cost chart and the source link. | All options for this stay in one chart, plus where each price comes from. |
 | 2:20–2:30 | [Member C] | (Optional, cut if over time.) Click **Compare** on two gyms. | Two gyms side by side. |
 | 2:30–3:15 | [Member D] | On the Details page: **How fair is this price?** Then **Add a price**: submit one example price, scroll to **What TrainAway knows right now** and click **Retrain model**. | The model, see "Key numbers" below. Users can add prices because no API publishes them. A new price is validated, stored, used right away for gyms without a price, and the model can be retrained on it. |
@@ -48,7 +48,8 @@ The longer voice-over text is in `docs/video_script.md`.
 
 - Claude (Anthropic), via claude.ai, Dec 2026: data collection from gym websites (with source links), code drafts (cited in each file), documentation drafts.
 - Python libraries: Streamlit, pandas, scikit-learn, Plotly, SQLite.
-- Data and APIs: OpenStreetMap (Overpass), transport.opendata.ch, CARTO map tiles, the gyms' own websites.
+- Data and APIs: OpenStreetMap (Overpass), Nominatim (OSM geocoder), local.ch, transport.opendata.ch, CARTO map tiles, the gyms' own websites.
+- Background photo: "Modern gym with treadmills and large windows" by Aalo Lens on Unsplash (Unsplash License).
 
 ## Likely Q&A questions
 

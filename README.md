@@ -1,4 +1,4 @@
-# TrainAway 🏋️
+# TrainAway
 
 **Find the best-value gym for a short stay in one of Switzerland's ten largest cities**
 (Zürich, Geneva, Basel, Lausanne, Bern, Winterthur, Lucerne, St. Gallen, Lugano, Biel).
@@ -69,7 +69,7 @@ utils/
   ui.py                 page setup, caching, small display helpers
 tests/test_core.py      automated tests
 static/                 background photo (licence in static/README.md)
-docs/                   app screenshots; video_brief.md and video_script.md are team notes for the video
+docs/                   app screenshots
 ```
 
 ## Data sources
@@ -169,7 +169,7 @@ Aalo Lens on [Unsplash](https://unsplash.com/photos/uYnHRrm63uo) (Unsplash Licen
 | ML model | `ml/features.py`, `ml/price_model.py` | [Name] | Decided target, features, grouped CV, reporting | Draft code, explanations |
 | Pages & charts | `app.py`, `views/`, `utils/charts.py`, `utils/ui.py` | [Name] | Design, testing, wording | Draft code and CSS |
 | Tests | `tests/test_core.py` | [Name] | Reviewed and ran | Draft tests |
-| Video | `docs/video_script.md` | [Name] | Script edits, recording, voice-over | Script draft |
+| Video | – (video uploaded separately) | [Name] | Script edits, recording, voice-over | Script draft |
 
 *(Fill in the names and adjust the wording so it matches what each person actually did.)*
 
@@ -201,4 +201,4 @@ Aalo Lens on [Unsplash](https://unsplash.com/photos/uYnHRrm63uo) (Unsplash Licen
 | 5 | Own ML model | `ml/price_model.py`, metrics and reading in this README |
 | 6 | Commented code | File headers (purpose, AI note, sources), docstrings, "why" comments |
 | 7 | Contributions | Contribution matrix and use of AI in this README, shown in the video |
-| 8 | 4-minute video | Uploaded separately; script and shot list in `docs/video_script.md` |
+| 8 | 4-minute video | Uploaded separately to Canvas |
