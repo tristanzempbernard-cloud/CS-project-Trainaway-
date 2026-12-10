@@ -169,15 +169,15 @@ Background photo: "Modern gym with treadmills and large windows" by Aalo Lens on
 
 | Area | Files | Team member(s) | Team work | Claude (AI assistant) |
 |---|---|---|---|---|
-| Problem, scope | `README.md` | [Name] | Selected the concept and defined the scope; made final calls | Provided feedback and drafted the proposal |
-| Data collection | `data/gyms_prices.csv` | [Name] | Specified which fields to gather and spot-checked rows against source URLs | Visited gym sites, OpenStreetMap and local.ch, then logged prices alongside their source URLs |
-| Database | `data/db.py` | [Name] | Checked the schema and ran tests | Wrote draft code |
-| APIs | `data/transport_api.py`, `data/osm_api.py` | [Name] | Looked over the implementation and tested the fallback | Wrote draft code and ran live API checks |
-| Cost optimiser & ranking | `utils/cost_optimizer.py`, `utils/scoring.py` | [Name] | Set the rules (a contract counts as a full year, ranking weights) | Wrote draft code |
-| ML model | `ml/features.py`, `ml/price_model.py` | [Name] | Chose the target variable, feature set, grouped cross-validation and what gets reported | Wrote draft code and added explanations |
-| Pages & charts | `app.py`, `views/`, `utils/charts.py`, `utils/ui.py` | [Name] | Designed layouts, tested functionality, wrote the wording | Drafted code and CSS |
-| Tests | `tests/test_core.py` | [Name] | Went through the test suite and ran it | Wrote draft tests |
-| Video | – (video uploaded separately) | [Name] | Edited the script, recorded footage, added the voice-over | Wrote a first draft of the script |
+| Problem, scope | `README.md` | Tristan | Selected the concept and defined the scope; made final calls | Provided feedback and drafted the proposal |
+| Data collection | `data/gyms_prices.csv` | Dominik | Specified which fields to gather and spot-checked rows against source URLs | Visited gym sites, OpenStreetMap and local.ch, then logged prices alongside their source URLs |
+| Database | `data/db.py` | Dominik | Checked the schema and ran tests | Wrote draft code |
+| APIs | `data/transport_api.py`, `data/osm_api.py` | Dominik | Looked over the implementation and tested the fallback | Wrote draft code and ran live API checks |
+| Cost optimiser & ranking | `utils/cost_optimizer.py`, `utils/scoring.py` | Fabian | Set the rules (a contract counts as a full year, ranking weights) | Wrote draft code |
+| ML model | `ml/features.py`, `ml/price_model.py` | Tristan | Chose the target variable, feature set, grouped cross-validation and what gets reported | Wrote draft code and added explanations |
+| Pages & charts | `app.py`, `views/`, `utils/charts.py`, `utils/ui.py` | Fabian | Designed layouts, tested functionality, wrote the wording | Drafted code and CSS |
+| Tests | `tests/test_core.py` | Fabian | Went through the test suite and ran it | Wrote draft tests |
+| Video | – (video uploaded separately) | Adrian | Edited the script, recorded footage, added the voice-over | Wrote a first draft of the script |
 
 ## Use of AI
 
