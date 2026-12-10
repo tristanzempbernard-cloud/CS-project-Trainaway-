@@ -19,6 +19,8 @@ of similar gyms.
 
 ## Run it
 
+Requires **Python 3.12 or newer** (tested with Python 3.13).
+
 ```bash
 python -m venv .venv && source .venv/bin/activate     # Windows: .venv\Scripts\activate
 pip install -r requirements.txt

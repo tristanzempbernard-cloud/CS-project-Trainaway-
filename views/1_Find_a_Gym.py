@@ -134,12 +134,12 @@ with tab_list:
             with col, card(f"res_{row['gym_id']}"):
                 est = (" · estimate" if row["cost_is_estimate"]
                        else " · user-submitted" if row.get("price_from_user") else "")
-                live = str(row["travel_source"]).startswith("live")
+                is_live = str(row["travel_source"]).startswith("live")
                 st.markdown(card_html(
                     str(row["name"]), rank=i + 1, badge=badge_html(row["value_label"]),
                     meta=f"{row['best_option']}{est}",
                     kpis=[(chf(row["total_cost_chf"]), "for your stay"),
-                          (f"{row['travel_min']:.0f} min", "travel, live" if live else "travel, est."),
+                          (f"{row['travel_min']:.0f} min", "travel, live" if is_live else "travel, est."),
                           (f"{row['score']:.0f}", "score / 100")]),
                     unsafe_allow_html=True)
                 b1, b2 = st.columns(2)
