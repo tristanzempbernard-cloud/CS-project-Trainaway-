@@ -171,9 +171,9 @@ Background photo: "Modern gym with treadmills and large windows" by Aalo Lens on
 |---|---|---|---|---|
 | Problem, scope | `README.md` | Tristan | Selected the concept and defined the scope; made final calls | Provided feedback and drafted the proposal |
 | Data collection | `data/gyms_prices.csv` | Dominik | Specified which fields to gather and spot-checked rows against source URLs | Visited gym sites, OpenStreetMap and local.ch, then logged prices alongside their source URLs |
-| Database | `data/db.py` | Dominik | Checked the schema and ran tests | Wrote draft code |
+| Database | `data/db.py` | Fabian | Checked the schema and ran tests | Wrote draft code |
 | APIs | `data/transport_api.py`, `data/osm_api.py` | Dominik | Looked over the implementation and tested the fallback | Wrote draft code and ran live API checks |
-| Cost optimiser & ranking | `utils/cost_optimizer.py`, `utils/scoring.py` | Fabian | Set the rules (a contract counts as a full year, ranking weights) | Wrote draft code |
+| Cost optimiser & ranking | `utils/cost_optimizer.py`, `utils/scoring.py` | Tristan | Set the rules (a contract counts as a full year, ranking weights) | Wrote draft code |
 | ML model | `ml/features.py`, `ml/price_model.py` | Tristan | Chose the target variable, feature set, grouped cross-validation and what gets reported | Wrote draft code and added explanations |
 | Pages & charts | `app.py`, `views/`, `utils/charts.py`, `utils/ui.py` | Fabian | Designed layouts, tested functionality, wrote the wording | Drafted code and CSS |
 | Tests | `tests/test_core.py` | Fabian | Went through the test suite and ran it | Wrote draft tests |
