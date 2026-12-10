@@ -71,7 +71,7 @@ utils/
   charts.py             all Plotly figures
   ui.py                 page setup, caching, small display helpers
 tests/test_core.py      automated tests
-static/                 background photo (licence in static/README.md)
+static/                 background photo (credit under Data sources)
 docs/                   app screenshots
 ```
 
@@ -85,6 +85,7 @@ docs/                   app screenshots
 | Nominatim (OSM geocoder) | Coordinates for chain branches absent from OSM | Looked up once using the street address. |
 | [transport.opendata.ch](https://transport.opendata.ch/docs.html) | Finding places, public-transport journey times | Free, no key needed. Tested live on 4 Dec 2026. |
 | SQLite | Gym records, user-submitted prices, API cache | `data/db.py` |
+| [Unsplash](https://unsplash.com/photos/uYnHRrm63uo) | Background photo (`static/background.jpg`) | "Modern gym with treadmills and large windows" by Aalo Lens, Unsplash License. |
 
 **If an API goes down** the app stays functional: answers come from the SQLite cache, travel times
 fall back to a distance-based estimate, and the gym map simply shows no additional OSM gyms.
