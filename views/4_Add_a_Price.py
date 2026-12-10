@@ -1,8 +1,8 @@
-"""Add-a-price page: users report a gym price they found (writes to SQLite).
+"""Add-a-price page: users submit a gym price they spotted (writes to SQLite).
 
-No API publishes gym prices, so users can add them here. Submissions are
-checked, saved in user_prices and shown on the gym's page. They only fill in
-gyms without a published price, never replace one.
+Since no API hands out gym prices, people can enter them here. Entries get
+validated, stored in user_prices and displayed on the gym's page. They only
+fill gaps where no published price exists; they never overwrite one.
 """
 
 # AI note: code drafted with Claude (Anthropic, claude.ai)
@@ -21,30 +21,31 @@ from utils.constants import CITIES
 from utils.ui import (city_label, footer, get_gyms, get_metrics, get_trip, page_header, refresh_data,
                       section, setup_page, stat_tiles)
 
-setup_page("Add a price", "➕")
+setup_page("Add a price", ":material/add_circle:")
 gyms = get_gyms()
 
-page_header("Give back", "Add a gym price you found",
-            "Saw a price on a gym's website or at the front desk? Add it here and help the next "
-            "traveller. Gyms <b>without</b> a published price in our data benefit most.")
+page_header("Submit a gym price you spotted",
+            "Found a price on a gym's website or at reception? Enter it here and help the next "
+            "traveller. Gyms <b>without</b> a published price in our records gain the most from "
+            "this.")
 
 city_keys = list(CITIES)
 city = st.selectbox("City", city_keys, index=city_keys.index(get_trip().city), format_func=city_label)
 missing = int(gyms[(gyms["city"] == city) & gyms["monthly_price_chf"].isna()].shape[0])
-st.caption(f"{missing} gyms in {city_label(city)} still have no price. A price you add for "
-           "one of them is used in the ranking right away, marked as user-submitted.")
+st.caption(f"{missing} gyms in {city_label(city)} still lack any price. Once you add one for a "
+           "gym, it immediately enters the ranking with the user-submitted tag.")
 city_gyms = gyms[gyms["city"] == city].sort_values(["monthly_price_chf", "name"], na_position="first")
 labels = {r.gym_id: r.name + ("" if r.monthly_price_chf == r.monthly_price_chf else "  · no price yet")
           for r in city_gyms.itertuples()}   # x == x is False only for NaN
 
-# A form submits all fields at once, so the page doesn't rerun on every keystroke.
+# The form sends every field together, so the page doesn't rerun on each keystroke.
 with st.form("add_price", clear_on_submit=True):
     gym_id = st.selectbox("Gym", list(labels), format_func=labels.get)
     ptype_label = st.selectbox("Type of price", list(PRICE_TYPES))
     amount = st.number_input("Price in CHF", min_value=0.0, step=1.0)
-    source = st.text_input("Where did you see it? (link, optional)")
-    note = st.text_input("Note (optional)", placeholder="e.g. student price, promo until March")
-    submitted = st.form_submit_button("Save price")
+    source = st.text_input("Where did you spot it? (link, optional)")
+    note = st.text_input("Note (optional)", placeholder="e.g. student price, promotion valid through March")
+    submitted = st.form_submit_button("Save price", type="primary", width="stretch")
 
 if submitted:
     ptype = PRICE_TYPES[ptype_label]
@@ -55,16 +56,16 @@ if submitted:
     else:
         refresh_data()
         st.toast("Saved. Thank you!", icon=":material/favorite:")
-        st.success(f"Thanks! Saved {amount:.0f} CHF ({ptype_label}) for {labels[gym_id].split('  ·')[0]}. "
-                   "If this gym had no published price, it now counts in the ranking. "
-                   "Retrain the model below to learn from it too.")
+        st.success(f"Appreciated! Recorded {amount:.0f} CHF ({ptype_label}) for {labels[gym_id].split('  ·')[0]}. "
+                   "If this gym had no published price, it now factors into the ranking. "
+                   "Retrain the model below so it learns from it as well.")
 
 with st.expander("Accepted ranges"):
     for label, col in PRICE_TYPES.items():
         lo, hi = PRICE_LIMITS[col]
         st.write(f"{label}: {lo}–{hi} CHF")
 
-section("Community", "Latest submissions")
+section("Latest submissions")
 subs = load_user_prices()
 if subs.empty:
     st.caption("No submissions yet.")
@@ -75,10 +76,10 @@ else:
                  hide_index=True, width="stretch")
 
 
-# Data & model: what the app knows, and a retrain button (like last year's
-# "Model operations" panel, without a data-fetch button: prices are hand-collected)
-section("Data & model", "What TrainAway knows right now",
-        "Retrain the fair-price model after users have added prices for gyms that publish none.")
+# What TrainAway currently knows, plus a retrain button (no data-fetch
+# button: prices were gathered with AI assistance rather than pulled live)
+section("What TrainAway currently knows",
+        "Retrain the fair-price model once users have entered prices for gyms that publish none.")
 stats = db_stats()
 metrics = get_metrics()
 
@@ -94,7 +95,7 @@ def _mae(m: dict | None) -> tuple[float, float] | None:
 mae = _mae(metrics)
 stat_tiles([
     (str(stats["gyms"]), "gyms in the database"),
-    (str(stats["priced_gyms"]), "with a published price"),
+    (str(stats["priced_gyms"]), "with a monthly or annual price"),
     (str(stats["user_prices"]), "user-submitted prices"),
     ("trained" if metrics else "missing",
      f"model · ±{mae[0]:.0f} CHF vs ±{mae[1]:.0f} baseline" if mae else "model"),
@@ -114,7 +115,7 @@ if st.button("Retrain model", type="primary", icon=":material/model_training:", 
 # Model charts: how the fair-price model was evaluated and what it learned.
 # The figures are built in utils/charts.py from ml/metrics.json.  
 if metrics:
-    section("Model", "How good is the fair-price model?",
+    section("How good is the fair-price model?",
             "Error of each model on unseen brands vs. a random split, and what drives the price.")
     st.plotly_chart(model_comparison_bar(metrics["results"]), width="stretch")
     t1, t2, t3 = st.tabs(["Ridge coefficients", "Feature importance", "Prices per city"])

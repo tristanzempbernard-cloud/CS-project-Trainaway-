@@ -1,17 +1,17 @@
-"""SQLite database layer for TrainAway. ALL SQL of the project lives here.
+"""SQLite database layer for TrainAway. Every bit of SQL in the project lives here.
 
-The pages and the model don't write SQL themselves, they call the functions
+Pages and the model never build queries themselves; they call the functions
 below, so the schema stays in one place.
 
 Tables
-    gyms         one row per gym: hand-collected prices + facilities from
-                 data/gyms_prices.csv, plus derived features (ml/features.py)
-    user_prices  prices submitted by app users through the "Add a price" form
+    gyms         one row per gym: prices and facilities (collected with AI assistance)
+                 from data/gyms_prices.csv, plus derived features (ml/features.py)
+    user_prices  prices that app users submitted through the "Add a price" form
     api_cache    raw JSON answers from external APIs, so the app keeps working
                  (and stays fast) when an API is slow or down
-    meta         small key/value store (e.g. fingerprint of the loaded CSV)
+    meta         small key/value store (e.g. the fingerprint of the loaded CSV)
 
-The file trainaway.db is created automatically on first start.
+The file trainaway.db gets created automatically on first start.
 """
 
 # Sources:
@@ -40,8 +40,8 @@ PRICE_TYPES = {
     "Annual (paid up front)": "annual_chf",
 }
 
-# Plausibility limits (CHF) for user submissions. They block typos like
-# "7990" instead of "799" without rejecting real premium clubs.
+# Plausibility limits (CHF) for user submissions. They catch typos such as
+# "7990" instead of "799" while still accepting genuine premium clubs.
 PRICE_LIMITS = {
     "day_pass_chf": (5, 80),
     "ten_entry_chf": (40, 600),
@@ -53,13 +53,13 @@ PRICE_LIMITS = {
 
 @contextmanager
 def get_conn() -> Iterator[sqlite3.Connection]:
-    """Open a connection, commit on success, always close.
+    """Open a connection, commit if everything succeeds, and always close it.
 
-    A context manager (`with get_conn() as conn:`) guarantees the file is
-    closed even if an error happens halfway, which avoids "database is
+    Using a context manager (`with get_conn() as conn:`) means the file gets
+    closed even when an error happens halfway, which prevents "database is
     locked" errors on Streamlit Cloud.
     """
-    #timeout = 10: wait up to 10s if another user is writing at the same moment
+    # timeout = 10: if another user is writing at that moment, wait up to 10s
     conn = sqlite3.connect(DB_PATH, timeout=10)
     try:
         yield conn
@@ -69,15 +69,15 @@ def get_conn() -> Iterator[sqlite3.Connection]:
 
 
 def _csv_fingerprint() -> str:
-    """MD5 of the CSV file, used to notice when the data file was edited."""
+    """MD5 hash of the CSV file, used to spot when the data file has been edited."""
     return hashlib.md5(CSV_PATH.read_bytes()).hexdigest()
 
 
 def init_db() -> None:
-    """Create the tables (if missing) and (re)load the gym CSV if it changed.
+    """Create any tables that are missing and (re)load the gym CSV if it has changed.
 
-    Safe to call on every app start: it does nothing when the database is
-    already up to date. User submissions are never deleted by a reload.
+    Safe to call at every app start: if the database is already up to date,
+    nothing happens. A reload never deletes user submissions.
     """
     with get_conn() as conn:
         conn.executescript(
@@ -124,7 +124,7 @@ def init_db() -> None:
 
 # Reading gyms
 def load_gyms(city: str | None = None) -> pd.DataFrame:
-    """Return all gyms (optionally of one city) as a DataFrame."""
+    """Fetch all gyms as a DataFrame (optionally only those of one city)."""
     query = "SELECT * FROM gyms"
     params: tuple = ()
     if city:
@@ -135,7 +135,7 @@ def load_gyms(city: str | None = None) -> pd.DataFrame:
 
 
 def get_gym(gym_id: str) -> dict | None:
-    """Return one gym as a dict, or None if the id does not exist."""
+    """Look up one gym by id and return it as a dict, or None if that id does not exist."""
     with get_conn() as conn:
         conn.row_factory = sqlite3.Row
         row = conn.execute("SELECT * FROM gyms WHERE gym_id = ?", (gym_id,)).fetchone()
@@ -144,7 +144,7 @@ def get_gym(gym_id: str) -> dict | None:
 
 # User-submitted prices
 def validate_price(price_type: str, amount: float) -> str | None:
-    """Return an error message if the price looks implausible, else None."""
+    """Check whether the price looks implausible: return an error message if so, otherwise None."""
     low, high = PRICE_LIMITS[price_type]
     if not low <= amount <= high:
         return f"That looks unusual: we accept {low}–{high} CHF for this price type."
@@ -153,10 +153,10 @@ def validate_price(price_type: str, amount: float) -> str | None:
 
 def add_user_price(gym_id: str, price_type: str, amount: float,
                    source_url: str = "", note: str = "") -> int:
-    """Store a price a user found. Returns the new row id.
+    """Save a price a user found and return the id of the new row.
 
-    Parameters are passed with '?' placeholders, never pasted into the SQL
-    string, which protects against SQL injection from the form fields.
+    Values go in through '?' placeholders and are never pasted into the SQL
+    string, which stops SQL injection from the form fields.
     """
     error = validate_price(price_type, amount)
     if error:
@@ -172,7 +172,7 @@ def add_user_price(gym_id: str, price_type: str, amount: float,
 
 
 def load_user_prices(gym_id: str | None = None) -> pd.DataFrame:
-    """Return user submissions joined with the gym name, newest first."""
+    """List user submissions together with the gym name, newest first."""
     query = (
         "SELECT u.*, g.name, g.city FROM user_prices u "
         "LEFT JOIN gyms g ON g.gym_id = u.gym_id"
@@ -186,11 +186,11 @@ def load_user_prices(gym_id: str | None = None) -> pd.DataFrame:
 
 
 def apply_user_prices(gyms: pd.DataFrame) -> pd.DataFrame:
-    """Use user-submitted prices for gyms that publish no price at all.
+    """Fall back to user-submitted prices for gyms that publish no price at all.
 
-    Rule: a submitted price never overrides a price with a source on the
-    gym's website. It only fills in a gym where every price column is empty,
-    using the newest submission of each price type. Such gyms get
+    Rule: a submitted price never replaces a price with a source on the gym's
+    website. It only fills in a gym where every price column is blank, using
+    the newest submission of each price type. Those gyms get
     price_from_user = True so the app can label the price "user-submitted".
     """
     gyms = gyms.copy()
@@ -210,11 +210,11 @@ def apply_user_prices(gyms: pd.DataFrame) -> pd.DataFrame:
 
 
 def community_monthly_prices() -> dict[str, float]:
-    """Monthly-equivalent price per gym computed from user submissions.
+    """Monthly-equivalent price per gym, worked out from user submissions only.
 
-    Only the newest submission of each price type counts. The same rule as
-    for published prices (ml/features.monthly_price) is applied, so community
-    prices are comparable with the hand-collected ones.
+    Only the newest submission of each price type counts. The same rule as for
+    published prices (ml/features.monthly_price) applies, so community prices
+    can be compared directly with the ones collected with AI assistance.
     """
     subs = load_user_prices()
     result: dict[str, float] = {}
@@ -231,10 +231,10 @@ def community_monthly_prices() -> dict[str, float]:
 
 # API cache
 def cache_get(key: str, max_age: timedelta | None = None) -> object | None:
-    """Return a cached API answer, or None if missing or older than max_age.
+    """Return a cached API answer, or None if there is none or it is older than max_age.
 
-    With max_age=None any age is accepted. That is what we use as a fallback
-    when the live API fails: an old answer is better than none.
+    max_age=None accepts answers of any age. We use that as a fallback when the
+    live API call fails, since an old answer beats getting nothing at all.
     """
     with get_conn() as conn:
         row = conn.execute(
@@ -250,7 +250,7 @@ def cache_get(key: str, max_age: timedelta | None = None) -> object | None:
 
 
 def cache_put(key: str, payload: object) -> None:
-    """Store an API answer (any JSON-serialisable object)."""
+    """Write an API answer to the cache (any JSON-serialisable object)."""
     with get_conn() as conn:
         conn.execute(
             "INSERT OR REPLACE INTO api_cache (cache_key, payload, fetched_at) VALUES (?, ?, ?)",
@@ -259,7 +259,7 @@ def cache_put(key: str, payload: object) -> None:
 
 
 def db_stats() -> dict[str, int]:
-    """Row counts for the About page."""
+    """Row counts used by the Home page and the Add a price page."""
     with get_conn() as conn:
         return {
             "gyms": conn.execute("SELECT COUNT(*) FROM gyms").fetchone()[0],

@@ -1,18 +1,9 @@
-"""Home page of TrainAway: a personal intro, a city picker and a 10-second estimate.
-
-Problem
-    Travellers, exchange students and interns staying a few days or weeks in
-    one of the ten biggest Swiss cities want to keep training. Prices are
-    scattered across dozens of websites in different formats (day pass,
-    10-entry card, monthly, annual), so people overpay or pick a gym that
-    lacks what they need. TrainAway answers: "Which gym, and which access
-    option, gives me what I need at the lowest total cost for my stay?" and
-    "Is this gym's price fair for what it offers?"
+"""TrainAway landing page: a personal intro, a city choice and a 10-second cost estimate.
 
 Interactive parts on this page
-    * city pills and a clickable price chart, both set the city for the trip
-    * stay presets (weekend / 2 weeks / ...) that fill in the trip settings
-    * an instant "cheapest option in this city for your stay" answer
+    * picking a city pill or tapping the price chart changes the city of the trip
+    * preset stay lengths (a weekend away, 2 weeks, ...) fill in the trip settings
+    * an immediate answer: the cheapest option in the chosen city for your stay
 """
 
 # AI note: code drafted with Claude (Anthropic, claude.ai)
@@ -29,51 +20,43 @@ from data.db import db_stats
 from utils.charts import city_overview
 from utils.constants import CITIES
 from utils.scoring import rank_gyms
-from utils.ui import (trip_widget, badge_html, chf, city_label, footer, get_gyms, get_metrics, get_trip,
-                      section, set_city, setup_page, stat_tiles)
+from utils.ui import (trip_widget, badge_html, card, card_html, chf, city_label, footer, get_gyms,
+                      get_metrics, get_trip, page_header, section, set_city, setup_page, stat_tiles)
 
-setup_page("Home")
+setup_page("Home", ":material/home:")
 gyms = get_gyms()
 metrics = get_metrics()
 stats = db_stats()
 trip = get_trip()
 
-# Hero + a short personal note
-st.markdown(
-    """
-<div class="ta-hero">
-  <div class="ta-kicker">TrainAway · a gym finder for people on the move</div>
-  <h1>New city, same routine.<br><em>Without overpaying for it.</em></h1>
-  <p>Tell me how long you're in town and how often you want to train. I'll work out which
-  gym, and which pass, costs you the least, how far it is from where you sleep, and
-  whether the price is actually fair.</p>
-</div>
-""",
-    unsafe_allow_html=True,
-)
+# Header card + a short personal note
+page_header("Different city, same workout schedule. No need to pay extra for it.",
+            "Share how long you're staying and how often you train. I'll work out which gym and "
+            "which pass cost you the least, measure the distance to where you sleep, and check "
+            "whether the price is actually fair.")
 
 # Short note from the team
 st.markdown(
     """
 <div class="ta-note">
-<b>Why we built this.</b> Gym websites love 12-month contracts and tuck their short-stay
-prices away. If you're only in town for a few weeks, that is exactly the number you need.
-So we collected every price from the gyms' own websites, with its source, and built the
-calculator we'd want to use ourselves.
+<b>The reason behind this tool.</b> Gym websites like to lock people into 12-month contracts
+and hide the rates for short visits. When your stay lasts just a few weeks, that hidden number
+is what actually matters. So we gathered every price straight from the gyms' own websites,
+noting where each one came from, and built the calculator we would want to use ourselves.
 </div>
 """,
     unsafe_allow_html=True,
 )
 
 stat_tiles([
-    (str(stats["gyms"]), "gyms in the 10 biggest Swiss cities"),
-    (str(stats["priced_gyms"]), "with a published price, checked by hand"),
-    (str(stats["user_prices"]), "prices added by users"),
+    (str(stats["gyms"]), "gyms in Switzerland's 10 largest cities"),
+    (str(stats["priced_gyms"]), "with a monthly or yearly rate, gathered with AI help and spot-checked by hand"),
+    (str(stats["user_prices"]), "prices submitted directly by users"),
 ])
 
 # 1) Plan your stay: city, stay length, one button
-section("Start here", "Plan your stay")
-with st.container(border=True):
+section("Plan your stay")
+with card("plan"):
     city_keys = list(CITIES)
     picked = st.pills("Where are you heading?", city_keys, default=trip.city,
                       format_func=city_label, key="home_city")
@@ -84,8 +67,8 @@ with st.container(border=True):
                "A semester": (120, 3), "Custom": None}
     preset = st.segmented_control("How long are you staying?", list(presets), default=None,
                                   key="home_preset")
-    # Apply a preset only at the moment it is clicked, so typing a custom
-    # number afterwards is not overwritten on the next rerun.
+    # Set the preset value only at the moment the user clicks it. That way a
+    # number typed in by hand is not replaced on the next rerun.
     if preset and presets[preset] and st.session_state.get("_home_last_preset") != preset:
         trip.stay_days, trip.sessions_per_week = presets[preset]
     st.session_state["_home_last_preset"] = preset
@@ -99,14 +82,15 @@ with st.container(border=True):
         st.session_state["searched"] = True
         st.switch_page("views/1_Find_a_Gym.py")
 
-# 2) Instant answer for the chosen city
-# Same trip, but without budget / travel / facility filters: the plain cheapest price.
+# 2) Quick result for the selected city
+# Uses the same trip, but skips all filters (budget, travel time, facilities)
+# to show just the lowest price.
 quick = replace(trip, budget_chf=1e9, max_travel_min=999, facilities=[], include_estimates=False)
 results = rank_gyms(gyms, quick)
-section("Quick answer", f"The cheapest way to train in {city_label(trip.city)}")
-with st.container(border=True):
+section(f"The lowest-cost way to train in {city_label(trip.city)}")
+with card("quick"):
     if results.empty:
-        st.write("No gym with a published price in this city yet.")
+        st.write("This city has no gyms listing their prices at the moment.")
     else:
         cheapest = results.sort_values("total_cost_chf").iloc[0]
         a, b = st.columns([3, 2], gap="large")
@@ -117,33 +101,34 @@ with st.container(border=True):
             f"(about {chf(cheapest['total_cost_chf'] / max(trip.sessions, 1), 2)} per session). "
             f"&nbsp;{badge_html(cheapest['value_label'])}",
             unsafe_allow_html=True)
-        a.caption("Travel time, facilities and budget come on the next page.")
+        a.caption("Travel time, amenities and budget can be set on the next page.")
         median = results["total_cost_chf"].median()
-        b.metric("A typical gym here would cost you", chf(median),
-                 delta=f"you save {chf(median - cheapest['total_cost_chf'])}", delta_color="off")
+        b.metric("At a typical gym here you would pay", chf(median),
+                 delta=f"a saving of {chf(median - cheapest['total_cost_chf'])}", delta_color="off")
 
 # 3) Best value right now: gyms clearly cheaper than the model expects
-section("Best value right now", f"Gyms in {city_label(trip.city)} cheaper than they should be",
-        "Real monthly price clearly below the fair price our model predicts for a gym like it.")
+section(f"Underpriced gyms in {city_label(trip.city)}",
+        "Actual monthly rate well below what our model considers a fair price for a comparable gym.")
 good = gyms[(gyms["city"] == trip.city) & (gyms["value_label"] == "Good value")
             & gyms["monthly_price_chf"].notna()].sort_values("value_gap_pct").head(3)
 if good.empty:
-    st.caption("No gym in this city is clearly below its fair price right now.")
+    st.caption("At the moment, no gym in this city charges noticeably less than its fair price.")
 else:
-    cols = st.columns(3, gap="large")
+    cols = st.columns(3, gap="medium")
     for col, row in zip(cols, good.itertuples()):
-        with col.container(border=True):
-            st.markdown(f"**{row.name}**  \n{badge_html(row.value_label)}", unsafe_allow_html=True)
-            st.markdown(f"### {chf(row.monthly_price_chf)} / month")
-            st.caption(f"Fair price for a gym like this: {chf(row.fair_price_chf)} "
-                       f"({row.value_gap_pct:+.0f} %)")
+        with col, card(f"best_{row.gym_id}"):
+            st.markdown(card_html(row.name, badge=badge_html(row.value_label), meta="12-month basis",
+                                  kpis=[(chf(row.monthly_price_chf), "per month"),
+                                        (chf(row.fair_price_chf), "fair price"),
+                                        (f"{row.value_gap_pct:+.0f} %", "vs. fair price")]),
+                        unsafe_allow_html=True)
             if st.button("Details", key=f"home_d_{row.gym_id}", icon=":material/arrow_forward:",
                          width="stretch"):
                 st.session_state["selected_gym"] = row.gym_id
                 st.switch_page("views/2_Gym_Details.py")
 
 # 4) Compare cities (click a dot to switch city)
-section("Compare cities", "What a month of gym costs, city by city",
+section("Monthly gym costs, broken down by city",
         "Click a city to switch to it.")
 event = st.plotly_chart(city_overview(gyms, trip.city), on_select="rerun",
                         selection_mode="points", key="city_chart", width="stretch")
@@ -159,7 +144,8 @@ with st.expander("How TrainAway works"):
     st.markdown(
         f"""
 - **Data:** {stats['gyms']} gyms from OpenStreetMap and the chains' own studio lists, with prices
-  and facilities checked by hand on each gym's website (source link saved for every gym),
+  and facilities collected with AI assistance from each gym's website (source link saved for every
+  gym, a sample spot-checked against the source URLs),
   stored in a SQLite database.
 - **APIs:** live public-transport times from *transport.opendata.ch*; extra gyms from
   OpenStreetMap's *Overpass* API. If an API is down, TrainAway uses cached answers or estimates.

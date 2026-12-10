@@ -1,8 +1,8 @@
-"""Compare page: 2-3 gyms side by side for the user's stay.
+"""Compare page: 2-3 gyms next to each other for the user's stay.
 
-The user picks gyms here or with "+ Compare" on the Find page. We show the
-cheapest total cost for the stay as a bar chart and a side-by-side table of
-prices, fair price, facilities and travel time.
+Users select gyms here or use "Compare" on the Find page. We present the
+lowest total cost for the stay as a bar chart, alongside a comparison table
+with prices, fair price, facilities and travel time.
 """
 
 # AI note: code drafted with Claude (Anthropic, claude.ai)
@@ -17,23 +17,30 @@ from utils.cost_optimizer import cheapest_option
 from utils.geo import estimate_travel_min, haversine_km
 from utils.ui import chf, facility_state, footer, get_gyms, get_trip, page_header, setup_page
 
-setup_page("Compare", "⚖️")
+setup_page("Compare", ":material/compare_arrows:")
 gyms = get_gyms()
 trip = get_trip()
 st.session_state.setdefault("compare_ids", [])
 
-page_header(" ","Compare gyms side by side",
-            f"For your trip: {trip.stay_days} days, {trip.sessions} sessions, "
-            f"staying near {trip.place_name}.")
+page_header("Compare gyms next to each other",
+            f"For your visit: {trip.stay_days} days, {trip.sessions} sessions, staying near "
+            f"{trip.place_name}.")
 
 labels = {r.gym_id: f"{r.name} ({CITIES[r.city]['label']})" for r in gyms.itertuples()}
-chosen = st.multiselect("Choose 2 or 3 gyms", list(labels),
-                        default=[g for g in st.session_state["compare_ids"] if g in labels],
+# The widget keeps its own state under a fixed key. A `default` that changes
+# on every rerun would make Streamlit treat it as a new widget, which drops
+# the user's next pick and closes the dropdown. Streamlit forgets widget state
+# when the user leaves the page, so we refill it from compare_ids (which the
+# Find page's "Compare" button also fills) whenever it is missing.
+if "compare_pick" not in st.session_state:
+    st.session_state["compare_pick"] = [g for g in st.session_state["compare_ids"]
+                                        if g in labels][:3]
+chosen = st.multiselect("Choose 2 or 3 gyms", list(labels), key="compare_pick",
                         format_func=labels.get, max_selections=3)
-st.session_state["compare_ids"] = chosen
+st.session_state["compare_ids"] = list(chosen)
 
 if len(chosen) < 2:
-    st.info("Pick at least two gyms (or use '+ Compare' on the Find page).")
+    st.info("Select at least two gyms, or hit 'Compare' on the Find page.")
     footer()
     st.stop()
 
@@ -60,8 +67,8 @@ priced = table[table["total_cost_chf"].notna()]
 if not priced.empty:
     st.plotly_chart(compare_cost_bar(priced), width="stretch")
     winner = priced.sort_values("total_cost_chf").iloc[0]
-    st.success(f"Cheapest for your stay: **{winner['name']}**, {chf(winner['total_cost_chf'])} "
-               f"via {winner['best_option']}.")
+    st.success(f"Lowest cost for your trip: **{winner['name']}**, {chf(winner['total_cost_chf'])} "
+               f"through {winner['best_option']}.")
 
 # Transposed table: one column per gym reads more naturally for 2-3 items.
 display = table.set_index("name").rename(columns={
@@ -72,7 +79,7 @@ for col in ["Total for your stay (CHF)", "Real price CHF/month", "Fair price CHF
             "Travel time (min, estimate)"]:
     display[col] = display[col].apply(lambda v: "–" if pd.isna(v) else f"{v:.0f}")
 st.dataframe(display.T, width="stretch", height=36 * (len(display.columns) + 1) + 4)
-st.caption("✓ = the gym says it offers this · ✗ = the gym's own facility list doesn't include it "
-           "· ? = the gym doesn't say.")
+st.caption("✓ = the gym confirms it has this · ✗ = the gym's own facility list leaves it out · ? = "
+           "no word from the gym.")
 
 footer()

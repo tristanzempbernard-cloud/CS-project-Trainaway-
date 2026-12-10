@@ -1,9 +1,10 @@
-"""Cost optimiser: the cheapest way to access a gym for a given stay.
+"""Cost optimiser: finds the lowest-cost way to access a gym for a given stay.
 
-This is a plain calculation, not machine learning. For each access option a
-gym publishes (day pass, 10-entry card, 1-month pass, 12-month contract,
-annual pass) we compute the TOTAL cost for the user's stay and pick the
-cheapest. Pure functions, no Streamlit, so they are easy to test.
+This is plain arithmetic rather than machine learning. We take every access
+option a gym lists (day pass, 10-entry card, 1-month pass, 12-month contract,
+annual pass), work out the TOTAL cost for the user's whole stay and pick the
+cheapest. Pure functions with no Streamlit in them, so they are
+straightforward to unit test.
 """
 
 # AI note: code drafted with Claude (Anthropic, claude.ai)
@@ -15,28 +16,28 @@ import pandas as pd
 
 # turns a CSV cell into a number
 def _num(value) -> float | None:
-    """Return value as float, or None for blanks/NaN (blank = not offered)."""
+    """Return the value as a float, or None for blanks and NaN (blank means not offered)."""
     if value is None or (isinstance(value, float) and math.isnan(value)) or pd.isna(value):
         return None
     return float(value)
 
 # Example: 21 days at 3 sessions a week -> 3 * 21 / 7 = 9 sessions
 def total_sessions(stay_days: int, sessions_per_week: float) -> int:
-    """How many times the user will train during the stay (at least 1)."""
+    """The number of training sessions the user plans during the stay (at least 1)."""
     return max(1, round(sessions_per_week * stay_days / 7))
 
 
 def access_options(gym: dict, stay_days: int, sessions: int,
                    fair_monthly: float | None = None) -> list[dict]:
-    """List every way to train at this gym during the stay, with total cost.
+    """Return every way to train at this gym during the stay, each with its total cost.
 
-    Each option is a dict: option, total_chf, detail, is_estimate.
-    The one-off sign-up fee is added to the monthly-billed memberships (1-month
-    pass, 12-month contract). It is NOT added to an annual pass paid up front:
-    in our data every published sign-up fee belongs to monthly billing
-    (e.g. NonStop, PureGym), and day passes and 10-entry cards never have one.
-    A price that came from a user submission is marked with is_user.
-    If the gym publishes no price at all, and a model estimate exists, one
+    Each entry is a dict with option, total_chf, detail and is_estimate.
+    For memberships billed monthly (1-month pass, 12-month contract) we add
+    the one-off sign-up fee. An annual pass paid up front does NOT get it: in
+    our data every published sign-up fee belongs to monthly billing (e.g.
+    NonStop, PureGym), and day passes and 10-entry cards never have one.
+    Prices that came from a user submission carry the is_user flag.
+    If the gym publishes no price at all but a model estimate exists, a single
     clearly marked estimate option is returned instead.
     """
     day = _num(gym.get("day_pass_chf"))
@@ -53,8 +54,8 @@ def access_options(gym: dict, stay_days: int, sessions: int,
                         "detail": f"{sessions} × {day:.0f} CHF", "is_estimate": False})
 
     if ten is not None:
-        # Either buy enough cards to cover everything, or cards + day passes
-        # for the remainder - whichever is cheaper.
+        # Buy enough cards to cover every session, or combine cards with day
+        # passes for the remaining sessions, whichever costs less.
         full_cards = math.ceil(sessions / 10)
         best = (full_cards * ten, f"{full_cards} card(s) × {ten:.0f} CHF")
         if day is not None:
@@ -102,6 +103,6 @@ def access_options(gym: dict, stay_days: int, sessions: int,
 
 def cheapest_option(gym: dict, stay_days: int, sessions: int,
                     fair_monthly: float | None = None) -> dict | None:
-    """Return the cheapest access option for this stay, or None if no price."""
+    """Return the lowest-cost access option for the stay, or None when no price is available."""
     options = access_options(gym, stay_days, sessions, fair_monthly)
     return options[0] if options else None

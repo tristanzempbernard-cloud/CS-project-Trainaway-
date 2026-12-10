@@ -1,8 +1,8 @@
-"""Turns the raw gym table into model-ready features and the price target.
+"""Converts the raw gym table into model-ready features and the price target.
 
-Kept separate from the model file so that the database loader, the model and
-the pages all derive features in exactly the same way (one definition = no
-training/serving mismatch).
+Kept apart from the model file so that the database loader, the model and
+the pages all build features in exactly the same way (a single definition
+means no training/serving mismatch).
 """
 
 # AI note: code drafted with Claude (Anthropic, claude.ai)
@@ -14,7 +14,7 @@ import pandas as pd
 from utils.constants import CITIES, FACILITIES, MODEL_GYM_TYPES_PREFIX
 from utils.geo import haversine_km, weekly_open_hours
 
-# Columns the model sees. Grouped so the About page can explain them.
+# Columns the model sees, grouped by how the pipeline pre-processes them.
 NUMERIC_FEATURES = [
     "dist_centre_km",    # central gyms pay higher rent
     "competitors_1km",   # more gyms nearby, more pressure on prices
@@ -22,9 +22,9 @@ NUMERIC_FEATURES = [
 ]
 BINARY_FEATURES = [
     "is_chain",          # chains are usually cheaper
-    # One flag per facility instead of a "number of facilities" count: the
-    # count would be a sum of these same flags (collinear), which makes the
-    # Ridge coefficients impossible to read. Pool is left out (only 1 gym).
+    # One flag per facility rather than a "number of facilities" tally: the count
+    # would just be the sum of these same flags (collinear), which makes the Ridge
+    # coefficients unreadable. Pool is left out (only 7 gyms in the training data).
     "has_free_weights",
     "has_machines",
     "has_classes",
@@ -41,12 +41,12 @@ TARGET = "monthly_price_chf"
 def monthly_price(row: pd.Series) -> tuple[float | None, str | None]:
     """Return the gym's monthly-equivalent price on a 12-month commitment.
 
-    Gyms publish prices in different ways, so we pick ONE consistent
-    definition for the target (as recommended in gyms_raw_NOTES.md):
-      1. annual price / 12            (most common, 61 gyms)
+    Gyms advertise prices in different ways, so we settle on ONE consistent
+    definition for the target:
+      1. annual price / 12            (most common, 126 gyms)
       2. monthly rate on a 12-month contract
       3. flexible 1-month price        (last resort, slightly too high)
-    The second value says which rule was used, so it is transparent in the app.
+    The second value says which rule applied, which keeps it transparent in the app.
     """
     if pd.notna(row.get("annual_chf")):
         return round(row["annual_chf"] / 12, 2), "annual / 12"
@@ -58,7 +58,7 @@ def monthly_price(row: pd.Series) -> tuple[float | None, str | None]:
 
 
 def enrich(df: pd.DataFrame) -> pd.DataFrame:
-    """Add all derived columns (target + features) to the raw gym table.
+    """Append every derived column (target plus features) to the raw gym table.
 
     Called once when the CSV is loaded into SQLite. Returns a new DataFrame.
     """
@@ -70,13 +70,14 @@ def enrich(df: pd.DataFrame) -> pd.DataFrame:
     df["price_basis"] = prices[1]
 
     # --- Brand: chain name, or the gym itself for independents -----------
-    # Used for GroupKFold, so the same chain is never in train AND test.
+    # GroupKFold groups by this field, so one chain never ends up in train AND test.
     df["brand"] = df["chain"].fillna(df["name"])
     df["is_chain"] = (df["chain_or_independent"] == "chain").astype(int)
 
     # --- Facility flags: 1 = has it, 0 = gym's own list says no, blank = unknown.
-    # The model treats unknown like "not known to have" (fillna(0)). The
-    # *_known column keeps the difference so the pages can show ✓ / ✗ / ?.
+    # Missing values are filled with zero (fillna(0)), so the model reads them as
+    # "not known to have". The *_known column keeps the difference so the pages
+    # can show ✓ / ✗ / ?.
     for col in FACILITIES:
         num = pd.to_numeric(df[col], errors="coerce")
         df[f"{col}_known"] = num.notna().astype(int)
@@ -110,10 +111,10 @@ def enrich(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def competitors_within(df: pd.DataFrame, radius_km: float = 1.0) -> pd.Series:
-    """Count the OTHER gyms in our dataset within `radius_km` of each gym.
+    """Count how many OTHER gyms in our dataset lie within `radius_km` of each gym.
 
-    Uses our own gym list (not a live OSM query), so the numbers stay the
-    same even when the Overpass API is down.
+    We use our own gym list instead of a live OSM query, so the numbers stay
+    the same even when the Overpass API is down.
     """
     coords = df[["lat", "lon"]].to_numpy()
     counts = []

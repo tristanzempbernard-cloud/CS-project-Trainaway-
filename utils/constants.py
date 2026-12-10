@@ -1,21 +1,21 @@
-"""Single source of truth for settings used across TrainAway.
+"""Central place for the settings used throughout TrainAway.
 
-Every number that a page or a model depends on lives here, so it can be
-changed in one place and explained in the Q&A without searching the code.
-If you wonder "why 15 %?" or "why these cities?", the answer is in a
-comment next to the value.
+Every number that pages or models rely on is stored here, so a value can be
+changed in one spot and explained in the Q&A without hunting through the
+code. Questions like "why 15 %?" or "why these cities?" are answered by the
+comment beside each value.
 """
 
 # Sources:
 # Coordinates of the main stations come from transport.opendata.ch
-# (/v1/locations), checked on 4 Dec 2026 (Zurich, Bern, St. Gallen) and
-# 6 Dec 2026 (the seven cities added then).
+# (/v1/locations), checked on 4 and 6 Dec 2026.
 # Built with Claude (Anthropic) AI assistance during development
 
 from pathlib import Path
 
 # Paths
-# Path(__file__).parent.parent is the project root, wherever it is deployed.
+# Path(__file__).parent.parent points to the project root, regardless of where
+# it is deployed.
 ROOT_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT_DIR / "data"
 ML_DIR = ROOT_DIR / "ml"
@@ -24,11 +24,11 @@ CSV_PATH = DATA_DIR / "gyms_prices.csv"
 MODEL_PATH = ML_DIR / "model.pkl"
 METRICS_PATH = ML_DIR / "metrics.json"
 
-# Cities covered by our hand-collected dataset
-# The ten most populous Swiss cities (Swiss Federal Statistical Office).
-# Ordered by population so the dropdown starts with the biggest city.
-# The "centre" is the main railway station. We use it for the feature
-# "distance to the city centre" because almost every traveller arrives there.
+# Cities included in our dataset (collected with AI assistance)
+# The ten largest Swiss cities by population (Swiss Federal Statistical Office).
+# Sorted from largest down, so the dropdown lists the biggest city first.
+# "centre" means the main railway station, which we use for the feature
+# "distance to the city centre" since nearly all travellers arrive there.
 CITIES = {
     "Zurich": {"label": "Zürich", "centre": (47.378176, 8.540212), "zoom": 12.0},
     "Geneva": {"label": "Genève", "centre": (46.210212, 6.142455), "zoom": 12.6},
@@ -42,9 +42,9 @@ CITIES = {
     "Biel": {"label": "Biel/Bienne", "centre": (47.132895, 7.242910), "zoom": 13.2},
 }
 
-# A few places a traveller is likely to stay near. Used as quick picks in the
-# "Where are you staying?" box, so the app also works when the
-# transport.opendata.ch place search is unreachable.
+# Common areas where a traveller might book a place to stay. These serve as
+# quick-select options in the "Where are you staying?" field, so the app still
+# works if the transport.opendata.ch place search is unreachable.
 LANDMARKS = {
     "Zurich": {
         "Zürich HB (main station)": (47.378176, 8.540212),
@@ -106,9 +106,9 @@ LANDMARKS = {
 }
 
 # Facilities
-# Column name in the CSV and the label shown to the user.
-# In the data 1 = the gym says it has it, 0 = the gym's own facility list is
-# shown and this is not on it, blank = unknown (see data/gyms_raw_NOTES).
+# The column name used in the CSV, and the label displayed to users.
+# In the data, 1 = the gym claims to have it, 0 = the gym shows its own
+# facility list and the item is not on it, blank = unknown.
 FACILITIES = {
     "free_weights": "Free weights",
     "machines": "Machines",
@@ -119,45 +119,82 @@ FACILITIES = {
 }
 
 # Machine-learning settings
-# Gym types the price model is trained on. Boutique studios and martial-arts
-# schools sell *sessions*, not open gym access, so their "monthly price" is
-# not comparable and would confuse the model.
+# The gym categories the price model trains on. Martial-arts schools and
+# boutique studios offer sessions rather than open gym access, so their
+# "monthly price" cannot be compared with other gyms and would mislead the model.
 MODEL_GYM_TYPES_PREFIX = ("gym", "crossfit")
 
-# A gym is called "good value" if its real price is at least 15 % below the
-# fair price the model predicts, and "pricey" if 15 % above. Smaller gaps are
-# treated as normal variation. Honest caveat: the model's typical error on
-# unseen brands is larger than 15 % (see docs/about_and_model.md), so the badge is a hint
-# for the user, not a verdict.
+# The label "good value" applies when a real price is at least 15 % under the
+# model's fair price, while "pricey" marks anything 15 % or more above it.
+# Smaller differences count as ordinary fluctuation. Note: on brands it has
+# not seen, the model usually misses by more than 15 % (see README.md), so
+# this label is guidance for the user, not a final judgment.
 VALUE_THRESHOLD = 0.15
 
 RANDOM_STATE = 42          # makes every training run reproducible
 CV_FOLDS = 5               # 5-fold CV: standard choice for small datasets
 
-# Ranking weights (Find page). They must add up to 1.
-# Price matters most for travellers on a budget; travel time second;
-# the value badge is a tie-breaker between similarly priced gyms.
+# Ranking weights (Find page). The total must equal 1.
+# Budget-conscious travellers care about price first, then travel time,
+# with value for money ranking lowest.
 RANK_WEIGHTS = {"cost": 0.5, "travel": 0.3, "value": 0.2}
 
-# Travel-time estimate used when the live API is not used / unreachable
-# Rule of thumb for Swiss cities: walk 5 km/h; trams/buses average ~18 km/h
-# including stops, plus ~6 min for walking to the stop and waiting.
+# Fallback travel-time estimate for when the live API is not used or unreachable
+# For Swiss cities: assume walking at 5 km/h; trams/buses run at ~18 km/h
+# counting stops, plus ~6 min for getting to the stop and waiting.
 WALK_KMH = 5.0
 TRANSIT_KMH = 18.0
 TRANSIT_OVERHEAD_MIN = 6.0
 WALK_ONLY_BELOW_KM = 1.0
 
-# Number of top results for which we ask transport.opendata.ch for real
-# travel times. Kept small because each gym is one API call.
+# How many top-ranked gyms get real travel times from transport.opendata.ch.
+# The number stays low because each gym needs a separate API request.
 LIVE_TRAVEL_TOP_N = 8
 API_TIMEOUT_S = 8
 
-# Colours (value badge) reused by charts and the map. Tuned for the dark
-# theme: bright enough on charcoal, and each badge also carries its text.
+# Look & feel: all app colours stored together
+# A light, relaxed theme. utils/ui.py converts THEME into CSS
+# variables, while utils/charts.py draws the Plotly charts with it. The same hex
+# codes appear again in .streamlit/config.toml, since TOML can't import Python.
+THEME = {
+    "bg": "#F6F7F8",           # page background
+    "surface": "#FFFFFF",      # cards, header, tiles
+    "text": "#14201C",         # main text
+    "text_muted": "#6B756F",   # captions, sub-lines (4.5:1 on the page background)
+    # Text placed directly on the page (over the background photo) is darker,
+    # so it stays legible on bright parts of the photo (8:1 on white).
+    "text_caption": "#3E4A44",
+    "border": "#E4E8E4",       # hairlines around cards and under the menu
+    # Accent shade: dark lake blue. Applied to buttons, the active menu item and
+    # highlighted bars. 10.3:1 contrast against white text (WCAG AAA).
+    "accent": "#1E4361",
+    "accent_hover": "#16334A",
+    "accent_tint": "#E6EDF3",  # light background for the active menu item
+    # Signal: muted teal-green for "good" things (Good value badge, cheapest).
+    "signal": "#2A9D8F",
+    "signal_text": "#1F6F66",  # 5.2:1 on signal_tint
+    "signal_tint": "#E3F3F0",
+    "muted_mark": "#C9D0D6",   # "other" bars and reference lines in charts
+    "grid": "#EDF0ED",         # chart grid lines
+}
+
+# The value badge colours are shared by the charts and the map. Mid-range
+# shades keep the dots visible on the pale map, while "good" and "pricey" stay
+# distinguishable for red-green colour blindness. Every badge also shows its
+# label text, so colour is never the only signal.
 BADGE_COLOURS = {
-    "Good value": "#3DDC97",
-    "Fair price": "#F2C14E",
-    "Pricey": "#FF5D5D",
-    "Estimate only": "#8A8F98",
-    "Not rated": "#5A5F69",
+    "Good value": THEME["signal"],
+    "Fair price": "#E9A23B",
+    "Pricey": "#C8443A",
+    "Estimate only": "#9AA3AA",
+    "Not rated": "#C5CBD0",
+}
+# Inline badge pills: each entry is a (text colour, pale background) pair.
+# Every pair reaches a contrast of at least 5:1.
+BADGE_STYLES = {
+    "Good value": (THEME["signal_text"], THEME["signal_tint"]),
+    "Fair price": ("#8A5A0B", "#FBF0DC"),
+    "Pricey": ("#A3352C", "#FBE8E5"),
+    "Estimate only": ("#55606A", "#EDF0F2"),
+    "Not rated": ("#55606A", "#EDF0F2"),
 }

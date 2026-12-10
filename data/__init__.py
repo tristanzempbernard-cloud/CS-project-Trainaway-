@@ -1,1 +1,1 @@
-"""Data layer: database and API clients."""
+"""Data layer: database access and clients for external APIs."""

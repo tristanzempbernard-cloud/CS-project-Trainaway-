@@ -1,11 +1,11 @@
-"""Find page: the user describes their stay and gets a ranked list + map.
+"""Find page: users describe their trip and get a ranked list of gyms plus a map.
 
-Layout (simplified on 6 Dec, inspired by last year's project): a short form
-with the basics and one big "Find my gym" button; budget, travel time and
-estimates sit under "More filters". Results use the full width, with
-List | Map tabs, and light cards that open the details page.
-All logic is in utils/scoring.py and utils/cost_optimizer.py; this page
-only collects inputs and displays results.
+Layout: a compact form and one large "Find my gym" button; budget, travel
+time and estimates sit inside the "More filters" section. Results span the
+full width with List | Map | Table tabs, and each result card links to the
+details page.
+All logic lives in utils/scoring.py and utils/cost_optimizer.py; this file
+merely gathers the inputs and renders the results.
 """
 
 # AI note: code drafted with Claude (Anthropic, claude.ai)
@@ -18,20 +18,20 @@ from data.transport_api import search_places, travel_minutes
 from utils.charts import gym_map
 from utils.constants import CITIES, FACILITIES, LANDMARKS, LIVE_TRAVEL_TOP_N
 from utils.scoring import rank_gyms
-from utils.ui import (trip_widget, badge_html, chf, city_label, footer, get_gyms, get_trip,
-                      page_header, section, set_city, setup_page)
+from utils.ui import (trip_widget, badge_html, card, card_html, chf, city_label, footer, get_gyms,
+                      get_trip, page_header, section, set_city, setup_page)
 
-setup_page("Find a gym", "🔎")
+setup_page("Find a gym", ":material/search:")
 gyms = get_gyms()
 trip = get_trip()
 st.session_state.setdefault("live_minutes", {})
 st.session_state.setdefault("compare_ids", [])
 
-page_header("Find a gym", "Where will you train?",
-            "Tell me about your stay. I'll find the cheapest way to train near you.")
+page_header("Where do you plan to work out?",
+            "Share some details about your trip, and I'll find the most affordable way to train nearby.")
 
 # 1) The basics (one short form) + "More filters"
-with st.container(border=True):
+with card("form"):
     col_a, col_b = st.columns(2, gap="large")
     with col_a:
         city_keys = list(CITIES)
@@ -48,8 +48,8 @@ with st.container(border=True):
             trip.place_name = place
             trip.lat, trip.lon = LANDMARKS[city][place]
         else:
-            query = st.text_input("Address, hotel area or stop",
-                                  placeholder="e.g. Zürich Hardplatz or Bern Bärenplatz")
+            query = st.text_input("Address, hotel district or stop name",
+                                  placeholder="for example Zürich Hardplatz or Bern Bärenplatz")
             if query:
                 found = search_places(query)
                 if found:
@@ -58,8 +58,8 @@ with st.container(border=True):
                     p = next(p for p in found if p["name"] == choice)
                     trip.place_name, trip.lat, trip.lon = p["name"], p["lat"], p["lon"]
                 else:
-                    st.warning("No match found, or the place search is unreachable right now. "
-                               "Use 'Pick a place' instead.")
+                    st.warning("We could not find a match, or the place search is unavailable at "
+                               "the moment. Switch to 'Pick a place' instead.")
 
     with col_b:
         presets = {"Weekend": (3, 2), "2 weeks": (14, 3), "1 month": (30, 3), "Semester": (120, 3)}
@@ -76,17 +76,17 @@ with st.container(border=True):
         trip_widget(st.pills, "Must have", trip, "facilities", "find_facilities",
                     options=list(FACILITIES), selection_mode="multi",
                     format_func=lambda c: FACILITIES[c],
-                    help="Only gyms known to offer this. Where a gym doesn't say, "
-                         "we don't guess, so this can hide some good gyms.")
+                    help="Only gyms that confirm they offer this appear. When a gym does not say, "
+                         "we refrain from guessing, so some decent gyms might get filtered out.")
         trip.facilities = trip.facilities or []
 
-    with st.expander("More filters: budget, travel time, estimates"):
+    with st.expander("More filters: budget limit, travel time, price estimates"):
         c1, c2 = st.columns(2, gap="large")
-        trip_widget(c1.number_input, "Budget for the whole stay (CHF)", trip, "budget_chf",
+        trip_widget(c1.number_input, "Total budget for the entire visit (CHF)", trip, "budget_chf",
                     "find_budget", min_value=10, max_value=3000, step=10)
         trip_widget(c2.slider, "Max. travel time (min)", trip, "max_travel_min", "find_travel",
                     min_value=5, max_value=60)
-        trip_widget(st.checkbox, "Include gyms without published prices (model estimate)", trip,
+        trip_widget(st.checkbox, "Also show gyms that do not list prices (model estimate)", trip,
                     "include_estimates", "find_estimates")
 
     st.caption(f"{trip.sessions} sessions in {trip.stay_days} days, from {trip.place_name}.")
@@ -103,11 +103,11 @@ live_key = (round(trip.lat, 4), round(trip.lon, 4))
 live = st.session_state["live_minutes"].get(live_key, {})
 results = rank_gyms(gyms, trip, live)
 
-section("Your results", f"{len(results)} gyms match your stay" if not results.empty
+section(f"{len(results)} gyms match your stay" if not results.empty
         else "No gym matches yet")
 if results.empty:
-    st.warning("No gym matches all your filters. Try a higher budget, a longer travel time "
-               "or fewer required facilities (under More filters).")
+    st.warning("No gym satisfies every filter you set. Consider raising your budget, allowing a "
+               "longer travel time, or removing some required facilities (under More filters).")
     footer()
     st.stop()
 
@@ -115,9 +115,9 @@ if results.empty:
 s1, s2 = st.columns([3, 2], gap="large")
 sort_by = s1.segmented_control(
     "Sort by", ["Best match", "Cheapest", "Closest", "Best value"], default="Best match",
-    key="sort_by", help="Best match = 50 % cost, 30 % travel time, 20 % value for money.")
-n_show = s2.select_slider("Show", options=[6, 12, 24], value=6, key="n_show",
-                          format_func=lambda n: f"top {n}")
+    key="sort_by", help="Best match weighs cost at 50 %, travel time at 30 % and value for money at 20 %.")
+n_show = s2.segmented_control("Show", [6, 12, 24], default=6, key="n_show",
+                              format_func=lambda n: f"Top {n}") or 6
 sort_cols = {"Cheapest": ("total_cost_chf", True), "Closest": ("travel_min", True),
              "Best value": ("value_gap_pct", True), "Best match": ("score", False)}
 col, asc = sort_cols.get(sort_by or "Best match")
@@ -126,35 +126,42 @@ results = results.sort_values(col, ascending=asc, na_position="last").reset_inde
 tab_list, tab_map, tab_table = st.tabs(["List", "Map", "Table"])
 
 with tab_list:
-    grid = st.columns(2, gap="large")
-    for i, row in results.head(n_show).iterrows():
-        with grid[i % 2].container(border=True):
-            est = (" · estimate" if row["cost_is_estimate"]
-                   else " · user-submitted" if row.get("price_from_user") else "")
-            st.markdown(f"<span class='ta-rank'>{i + 1}</span> **{row['name']}** &nbsp; "
-                        f"{badge_html(row['value_label'])}", unsafe_allow_html=True)
-            st.markdown(f"### {chf(row['total_cost_chf'])}")
-            st.caption(f"{row['best_option']}{est} · {row['travel_min']:.0f} min away "
-                       f"({row['travel_source']})")
-            b1, b2 = st.columns(2)
-            if b1.button("Details", key=f"d_{row['gym_id']}", icon=":material/arrow_forward:",
-                         width="stretch"):
-                st.session_state["selected_gym"] = row["gym_id"]
-                st.switch_page("views/2_Gym_Details.py")
-            in_cmp = row["gym_id"] in st.session_state["compare_ids"]
-            if b2.button("In compare" if in_cmp else "Compare", key=f"c_{row['gym_id']}",
-                         icon=":material/check:" if in_cmp else ":material/add:", width="stretch",
-                         disabled=in_cmp or len(st.session_state["compare_ids"]) >= 3):
-                st.session_state["compare_ids"].append(row["gym_id"])
-                st.rerun()
+    # 3 cards per row; Streamlit stacks the columns on narrow screens.
+    shown = results.head(n_show)
+    for start in range(0, len(shown), 3):
+        grid = st.columns(3, gap="medium")
+        for col, (i, row) in zip(grid, shown.iloc[start:start + 3].iterrows()):
+            with col, card(f"res_{row['gym_id']}"):
+                est = (" · estimate" if row["cost_is_estimate"]
+                       else " · user-submitted" if row.get("price_from_user") else "")
+                is_live = str(row["travel_source"]).startswith("live")
+                st.markdown(card_html(
+                    str(row["name"]), rank=i + 1, badge=badge_html(row["value_label"]),
+                    meta=f"{row['best_option']}{est}",
+                    kpis=[(chf(row["total_cost_chf"]), "for your stay"),
+                          (f"{row['travel_min']:.0f} min", "travel, live" if is_live else "travel, est."),
+                          (f"{row['score']:.0f}", "score / 100")]),
+                    unsafe_allow_html=True)
+                b1, b2 = st.columns(2)
+                if b1.button("Details", key=f"d_{row['gym_id']}", icon=":material/arrow_forward:",
+                             width="stretch"):
+                    st.session_state["selected_gym"] = row["gym_id"]
+                    st.switch_page("views/2_Gym_Details.py")
+                in_cmp = row["gym_id"] in st.session_state["compare_ids"]
+                if b2.button("In compare" if in_cmp else "Compare", key=f"c_{row['gym_id']}",
+                             icon=":material/check:" if in_cmp else ":material/add:", width="stretch",
+                             disabled=in_cmp or len(st.session_state["compare_ids"]) >= 3):
+                    st.session_state["compare_ids"].append(row["gym_id"])
+                    st.rerun()
     if st.session_state["compare_ids"]:
         st.page_link("views/3_Compare.py",
                      label=f"Compare {len(st.session_state['compare_ids'])} selected gym(s) →",
                      icon=":material/compare_arrows:")
 
-    # Live travel times: one API call per gym, so only for the top results and
-    # only when the user asks (keeps the page fast and the API load small).
-    if st.button(f"Get live public-transport times for the top {LIVE_TRAVEL_TOP_N}",
+    # Live travel times: one API request per gym, so we only fetch them for the
+    # top results and only when the user asks (keeps the page quick and the API
+    # load small).
+    if st.button(f"Fetch live public-transport times for the top {LIVE_TRAVEL_TOP_N}",
                  icon=":material/train:"):
         with st.spinner("Asking transport.opendata.ch…"):
             new = dict(live)
@@ -163,7 +170,7 @@ with tab_list:
                 if minutes is not None:
                     new[row.gym_id] = minutes
         if len(new) == len(live):
-            st.warning("The timetable API did not answer. Showing estimated travel times instead.")
+            st.warning("The timetable API failed to respond. Showing estimated travel times instead.")
         else:
             st.session_state["live_minutes"][live_key] = new
             st.rerun()
@@ -176,7 +183,7 @@ with tab_map:
         known = set(gyms["osm_id"].dropna())
         extra = [g for g in osm if g["osm_id"] not in known]
         if status == "unavailable":
-            st.caption("OpenStreetMap (Overpass API) is not reachable right now.")
+            st.caption("OpenStreetMap (Overpass API) is currently unavailable.")
         else:
             st.caption(f"{len(extra)} extra gyms from OpenStreetMap ({status}).")
     st.plotly_chart(gym_map(results, trip.city, trip.lat, trip.lon, extra), width="stretch")

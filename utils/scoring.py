@@ -1,7 +1,8 @@
-"""Ranks gyms for one traveller: filters, travel time, cost and value.
+"""Orders gyms for one traveller by applying filters, travel time, cost and value.
 
-Turns the user's inputs (where they stay, how long, how often, what they
-need, budget) into a ranked table. The page only displays the result.
+Takes the user's inputs (where they stay, how long, how often, which
+facilities they need, budget) and produces a ranked table. The page just
+shows what comes out.
 """
 
 # Sources:
@@ -47,11 +48,11 @@ def _minmax_good_low(values: pd.Series) -> pd.Series:
 
 def rank_gyms(gyms: pd.DataFrame, trip: Trip,
               live_minutes: dict[str, float] | None = None) -> pd.DataFrame:
-    """Return gyms in the trip's city that pass the filters, best first.
+    """Return the gyms in the trip's city that pass all filters, best match first.
 
-    Adds: distance_km, travel_min, travel_source, best_option, total_cost_chf,
-    cost_is_estimate, score (0-100).
-    live_minutes maps gym_id to real public-transport minutes (if fetched).
+    Adds the fields distance_km, travel_min, travel_source, best_option,
+    total_cost_chf, cost_is_estimate and score (0-100).
+    live_minutes maps each gym_id to real public-transport minutes (if fetched).
     """
     df = gyms[(gyms["city"] == trip.city) & gyms["lat"].notna()].copy()
 

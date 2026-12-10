@@ -1,7 +1,7 @@
-"""Small geography helpers: distances, travel-time estimate, opening hours.
+"""Lightweight geography utilities: distances, travel-time estimate, opening hours.
 
-These are pure functions (no Streamlit, no database), so they are easy to
-test on their own and are used both by the ML features and by the pages.
+These are pure functions (no Streamlit, no database), which makes them easy
+to test in isolation; both the ML features and the pages use them.
 """
 
 # AI note: code drafted with Claude (Anthropic, claude.ai), 4-6 Dec 2026,
@@ -21,11 +21,11 @@ EARTH_RADIUS_KM = 6371.0
 
 
 def haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
-    """Return the straight-line distance between two points in kilometres.
+    """Calculate the straight-line distance between two points in kilometres.
 
-    We use the haversine formula because the earth is round: a simple
-    Pythagoras on degrees would be wrong by ~30 % at Swiss latitudes,
-    since one degree of longitude is shorter than one degree of latitude.
+    The haversine formula is needed because the earth is round: plain
+    Pythagoras on degrees would be off by roughly 30 % at Swiss latitudes,
+    since one degree of longitude covers less ground than one of latitude.
     """
     phi1, phi2 = math.radians(lat1), math.radians(lat2)
     d_phi = math.radians(lat2 - lat1)
@@ -36,11 +36,11 @@ def haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
 
 
 def estimate_travel_min(distance_km: float) -> float:
-    """Rough door-to-door travel time in minutes from a straight-line distance.
+    """Estimate a rough door-to-door travel time in minutes from a straight-line distance.
 
-    This is the fallback when we don't (or can't) ask transport.opendata.ch.
-    Short trips are walked; longer ones use tram/bus at an average speed plus
-    a fixed overhead for walking to the stop and waiting.
+    Acts as the fallback whenever we don't (or can't) ask transport.opendata.ch.
+    Short distances are walked; longer ones use tram or bus at an average
+    speed, plus a fixed allowance for getting to the stop and waiting.
     """
     if distance_km < WALK_ONLY_BELOW_KM:
         return distance_km / WALK_KMH * 60
@@ -54,7 +54,7 @@ _DAY_TOKEN = re.compile(r"\b(Mo|Tu|We|Th|Fr|Sa|Su)(?:\s*-\s*(Mo|Tu|We|Th|Fr|Sa|S
 
 
 def _days_in_rule(rule: str) -> int:
-    """Count how many weekdays a rule like 'Mo-Fr' or 'Sa,Su' covers."""
+    """Count how many days of the week a rule such as 'Mo-Fr' or 'Sa,Su' covers."""
     days: set[str] = set()
     for start, end in _DAY_TOKEN.findall(rule):
         i = DAYS.index(start)
@@ -71,12 +71,12 @@ def _days_in_rule(rule: str) -> int:
 
 
 def weekly_open_hours(text: str | None) -> float | None:
-    """Convert an OSM-style opening_hours string into hours open per week.
+    """Turn an OSM-style opening_hours string into the number of hours open per week.
 
-    Handles the patterns that appear in our dataset, e.g.
+    Recognises the patterns found in our dataset, e.g.
     'Mo-Fr 06:00-22:00; Sa,Su 08:00-20:00' or '24/7'. Returns None when the
-    text cannot be understood, so the ML pipeline can impute it instead of
-    trusting a wrong number.
+    text cannot be parsed, so the ML pipeline can impute the value rather
+    than trusting a wrong number.
     """
     if not isinstance(text, str) or not text.strip():
         return None
