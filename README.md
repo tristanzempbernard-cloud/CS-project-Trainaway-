@@ -170,14 +170,15 @@ Background photo: "Modern gym with treadmills and large windows" by Aalo Lens on
 
 | Area | Files | Team member(s) | Team work | Claude (AI assistant) |
 |---|---|---|---|---|
-| Problem, scope | `README.md` | Tristan | Selected the concept and defined the scope; made final calls | Provided feedback and drafted the proposal |
-| Data collection | `data/gyms_prices.csv` | Dominik | Specified which fields to gather and spot-checked rows against source URLs | Visited gym sites, OpenStreetMap and local.ch, then logged prices alongside their source URLs |
-| Database | `data/db.py` | Fabian | Checked the schema and ran tests | Wrote draft code |
-| APIs | `data/transport_api.py`, `data/osm_api.py` | Dominik | Looked over the implementation and tested the fallback | Wrote draft code and ran live API checks |
+| Problem, scope | `README.md` | Tristan, Dominik, Fabian, Adrian (all main) | Selected the concept and defined the scope together | Provided feedback and drafted the proposal |
+| Data collection & database | `data/gyms_prices.csv`, `data/db.py` | Tristan (main); Dominik, Fabian, Adrian (supporting) | Specified which fields to gather, spot-checked rows against source URLs, checked the schema | Visited gym sites, OpenStreetMap and local.ch, logged prices alongside their source URLs; wrote draft database code |
+| APIs | `data/transport_api.py`, `data/osm_api.py` | Tristan (main); Fabian (supporting) | Looked over the implementation and tested the fallback | Wrote draft code and ran live API checks |
 | Cost optimiser & ranking | `utils/cost_optimizer.py`, `utils/scoring.py` | Tristan | Set the rules (a contract counts as a full year, ranking weights) | Wrote draft code |
 | ML model | `ml/features.py`, `ml/price_model.py` | Tristan | Chose the target variable, feature set, grouped cross-validation and what gets reported | Wrote draft code and added explanations |
 | Pages & charts | `app.py`, `views/`, `utils/charts.py`, `utils/ui.py` | Fabian | Designed layouts, tested functionality, wrote the wording | Drafted code and CSS |
-| Tests | `tests/test_core.py` | Fabian | Went through the test suite and ran it | Wrote draft tests |
+| Tests | `tests/test_core.py` | Tristan, Dominik, Fabian, Adrian (all main) | Went through the test suite and ran it | Wrote draft tests |
+| Review & documentation | `README.md`, code comments | Dominik | Reviewed the code and documentation for the submission | Drafted documentation |
+| Presentation | – | Dominik | Prepares and presents the project and answers questions in the Q&A | – |
 | Video | – (video uploaded separately) | Adrian | Edited the script, recorded footage, added the voice-over | Wrote a first draft of the script |
 
 ## Use of AI
