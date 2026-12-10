@@ -1,7 +1,8 @@
-"""Shared Streamlit helpers: page setup, look & feel, cached data, small widgets.
+"""Shared Streamlit utilities: page setup, look & feel, cached data, small widgets.
 
-Every page starts with `setup_page(...)` and gets its data from
-`get_gyms()`. Caching and all custom CSS live here so pages don't repeat it.
+Each page begins by calling `setup_page(...)` and pulls its data from
+`get_gyms()`. All caching and custom CSS sit in this module, so the pages
+don't each repeat it.
 """
 
 # AI note: code drafted with Claude (Anthropic, claude.ai)
@@ -25,9 +26,9 @@ from utils.scoring import Trip
 ACCENT = THEME["accent"]
 
 # Look & feel
-# All colours come from THEME (utils/constants.py) as CSS variables, so a
-# colour is changed in one place. If Google Fonts can't load, the browser
-# falls back to the system font.
+# Every colour comes from THEME (utils/constants.py) as a CSS variable, so
+# changing one value updates it everywhere. Should Google Fonts fail to load,
+# the browser simply uses the system font.
 _CSS_VARS = "\n".join(f"    --ta-{k.replace('_', '-')}: {v};" for k, v in THEME.items())
 _CSS = """
 <style>
@@ -178,16 +179,16 @@ div[class*="st-key-ta-card"] h3 { margin-top: 0.2rem !important; }
 
 
 # Optional background photo
-# Put ONE picture into static/ named background.jpg (or .jpeg / .png / .webp).
-# Streamlit serves that folder at app/static/ (enableStaticServing in
-# .streamlit/config.toml). A light veil in the page colour lies over the photo
-# so text, cards and charts stay readable. No file there = plain grey page.
+# Drop exactly ONE image into static/ called background.jpg (or .jpeg / .png / .webp).
+# Streamlit exposes that folder at app/static/ (enableStaticServing in
+# .streamlit/config.toml). A translucent overlay in the page colour sits on
+# top of the photo to keep text, cards and charts legible. No file = plain grey page.
 _BG_NAMES = ["background.jpg", "background.jpeg", "background.png", "background.webp"]
 _BG_VEIL = "rgba(246, 247, 248, 0.80), rgba(246, 247, 248, 0.94)"   # THEME["bg"], top -> bottom
 
 
 def _background_css() -> str:
-    """CSS for the background photo, or '' if static/ holds none."""
+    """CSS rules for the background photo, or '' when static/ holds none."""
     found = next((n for n in _BG_NAMES if (ROOT_DIR / "static" / n).is_file()), None)
     if not found:
         return ""
@@ -204,9 +205,9 @@ def _background_css() -> str:
 
 
 def setup_page(title: str, icon: str = ":material/fitness_center:") -> None:
-    """Page config + CSS + make sure the database and model exist.
+    """Page configuration, CSS, and a check that the database and model exist.
 
-    st.set_page_config must be the first Streamlit call on every page.
+    st.set_page_config has to be the very first Streamlit call on each page.
     """
     # Browser tab title + icon and use the full screen width
     st.set_page_config(page_title=f"{title} · TrainAway", page_icon=icon, layout="wide")
@@ -215,9 +216,9 @@ def setup_page(title: str, icon: str = ":material/fitness_center:") -> None:
 
 
 def page_header(title: str, subtitle: str | None = None) -> None:
-    """Page heading in a white card: big bold title, short grey line below.
+    """A white card holding the page heading: large bold title with a short grey line underneath.
 
-    The subtitle may contain simple HTML (e.g. <b>), so it is not escaped.
+    The subtitle can include basic HTML (such as <b>), so we skip escaping it.
     """
     sub = f"<p>{subtitle}</p>" if subtitle else ""
     st.markdown(f"<div class='ta-header'><h1>{html.escape(title)}</h1>{sub}</div>",
@@ -225,22 +226,22 @@ def page_header(title: str, subtitle: str | None = None) -> None:
 
 
 def section(title: str, caption: str | None = None) -> None:
-    """A spacious section start: title and optional grey caption."""
+    """Start a spacious section with a title and an optional grey caption."""
     st.markdown(f"### {title}")
     if caption:
         st.caption(caption)
 
 
 def card(key: str):
-    """A white card (bordered container). The key gives it a CSS class."""
+    """Render a white card using a bordered container. The key assigns it a CSS class."""
     return st.container(border=True, key=f"ta-card-{key}")
 
 
 def card_html(title: str, kpis: list[tuple[str, str]], badge: str = "", meta: str = "",
               rank: int | None = None) -> str:
-    """HTML body of a result card: title, badge + grey meta text, number row.
+    """HTML markup for the body of a result card: title, badge with grey meta text, number row.
 
-    `badge` is ready-made HTML (badge_html); everything else is escaped here.
+    `badge` arrives as ready-made HTML (badge_html); everything else gets escaped here.
     """
     num = f"<span class='ta-rank'>{rank}.</span>" if rank is not None else ""
     meta_html = f"<span>{html.escape(meta)}</span>" if meta else ""
@@ -258,9 +259,9 @@ def kpi_row(items: list[tuple[str, str]]) -> str:
 
 
 def stat_tiles(items: list[tuple[str, str]]) -> None:
-    """Row of small white tiles: [(number, label), ...]. Big number, label below.
+    """A strip of small white tiles: [(number, label), ...]. Large figure, label beneath.
 
-    One CSS grid instead of st.columns, so all tiles get the same height.
+    One CSS grid rather than st.columns, so every tile gets the same height.
     """
     tiles = "".join(f"<div class='ta-stat'><div class='n'>{n}</div><div class='l'>{label}</div></div>"
                     for n, label in items)
@@ -268,12 +269,12 @@ def stat_tiles(items: list[tuple[str, str]]) -> None:
                 unsafe_allow_html=True)
 
 
-@st.cache_resource(show_spinner="Warming up: preparing database and model…")
+@st.cache_resource(show_spinner="Starting up: getting the database and model ready…")
 def _bootstrap() -> bool:
-    """Runs once per server start: create the DB, train the model if missing.
+    """Runs once per server start: sets up the database and trains the model if it is missing.
 
-    cache_resource (not cache_data) because this is a side effect we want
-    exactly once, shared by all users of the deployed app.
+    We use cache_resource rather than cache_data because this is a side effect
+    that must happen exactly once and be shared by all users of the deployed app.
     """
     init_db()
     if load_model() is None or load_metrics() is None:
@@ -283,39 +284,39 @@ def _bootstrap() -> bool:
 
 @st.cache_data(show_spinner=False)
 def get_gyms() -> pd.DataFrame:
-    """All gyms with fair price and value badge. Cached until cleared.
+    """Every gym with its fair price and value badge. Stays cached until cleared.
 
-    Gyms that publish no price use the newest user-submitted price, if any.
+    When a gym doesn't publish a price, the newest user-submitted one is used, if there is one.
     """
     return add_fair_prices(apply_user_prices(load_gyms()), load_model(), load_metrics())
 
 
 @st.cache_data(show_spinner=False)
 def get_metrics() -> dict | None:
-    """Model metrics from ml/metrics.json (cached)."""
+    """Model metrics read from ml/metrics.json (cached)."""
     return load_metrics()
 
 
 def refresh_data() -> None:
-    """Clear cached data after the DB or the model changed."""
+    """Clear the cached data once the DB or the model has changed."""
     get_gyms.clear()
     get_metrics.clear()
 
 
 def get_trip() -> Trip:
-    """The user's trip settings, shared by all pages via session_state."""
+    """The user's trip settings, available to every page through session_state."""
     if "trip" not in st.session_state:
         st.session_state["trip"] = Trip()
     return st.session_state["trip"]
 
 
 def trip_widget(widget, label: str, trip: Trip, attr: str, key: str, **kwargs):
-    """Show a widget bound to one trip setting, so it keeps its value.
+    """Show a widget tied to one trip setting, so the chosen value sticks.
 
-    Each widget gets a fixed key and reads its value from session_state. Without a key,
-    Streamlit rebuilds a widget whose default value changed, so a slider would jump back
-    after the user lets go. If another page or a preset changed the trip, the widget is
-    updated to match before it is drawn.
+    Every widget gets a fixed key and reads its value from session_state. Without
+    a key, Streamlit rebuilds a widget whose default has changed, so a slider would
+    snap back after the user lets go. If another page or a preset changed the
+    trip, the widget is updated to match before it is drawn.
     """
     value = getattr(trip, attr)
     seen_key = f"_{key}_last"  # the trip value this widget last wrote
@@ -329,7 +330,7 @@ def trip_widget(widget, label: str, trip: Trip, attr: str, key: str, **kwargs):
 
 
 def set_city(trip: Trip, city: str) -> None:
-    """Switch the trip to another city and reset the place to its main station."""
+    """Switch the trip to another city and reset the place to that city's main station."""
     from utils.constants import LANDMARKS
     if city != trip.city:
         trip.city = city
@@ -337,14 +338,14 @@ def set_city(trip: Trip, city: str) -> None:
 
 
 def badge_html(label: str) -> str:
-    """A small pill with text: dark text on a light tint (colour is never the only signal)."""
+    """Compact pill with text: dark lettering on a light tint (colour is never the only signal)."""
     fg, bg = BADGE_STYLES.get(label, BADGE_STYLES["Not rated"])
     return (f"<span class='ta-badge' style='color:{fg};background:{bg}'>"
             f"{html.escape(str(label))}</span>")
 
 
 def facility_state(gym: dict | pd.Series, col: str) -> str:
-    """'yes', 'no' or 'unknown' for one facility of one gym."""
+    """Return 'yes', 'no' or 'unknown' for one facility of one gym."""
     known = gym.get(f"{col}_known", 1)
     if gym.get(col) == 1:
         return "yes"
@@ -352,7 +353,7 @@ def facility_state(gym: dict | pd.Series, col: str) -> str:
 
 
 def facility_chips(gym: dict | pd.Series) -> str:
-    """HTML chips for all facilities: ✓ has it, ✗ doesn't, ? unknown."""
+    """HTML chips for every facility: ✓ available, ✗ not available, ? unknown."""
     out = []
     for col, label in FACILITIES.items():
         state = facility_state(gym, col)
@@ -362,7 +363,7 @@ def facility_chips(gym: dict | pd.Series) -> str:
 
 
 def facilities_text(gym: dict | pd.Series) -> str:
-    """'Free weights · Sauna · …' for the facilities a gym is known to have."""
+    """A list such as 'Free weights · Sauna · …' of the facilities a gym is known to have."""
     have = [label for col, label in FACILITIES.items() if gym.get(col) == 1]
     return " · ".join(have) if have else "No facility information"
 
@@ -372,16 +373,17 @@ def city_label(city: str) -> str:
 
 
 def chf(value, decimals: int = 0) -> str:
-    """Format a number as CHF, or '–' if missing."""
+    """Show a number in CHF, or '–' when it is missing."""
     if value is None or pd.isna(value):
         return "–"
     return f"{value:,.{decimals}f} CHF".replace(",", "'")   # Swiss thousands separator
 
 
 def footer() -> None:
-    """Data credits shown at the bottom of every page."""
+    """Attribution shown at the foot of every page."""
     st.divider()
-    st.caption("Prices and facilities from each gym's own website "
-               "(4 and 6 Dec 2026, source link per gym). Map data © OpenStreetMap contributors, "
-               "map tiles © CARTO. Travel times: transport.opendata.ch. "
-               "HSG Fundamentals and Methods of Computer Science group project, built with AI assistance.")
+    st.caption("Prices and facilities sourced from each gym's own website (collected on 4 and 6 "
+               "Dec 2026, with a source link for every gym). Map data © OpenStreetMap "
+               "contributors, map tiles © CARTO. Travel times via transport.opendata.ch. Group "
+               "project for the HSG Fundamentals and Methods of Computer Science course, built "
+               "with AI assistance.")

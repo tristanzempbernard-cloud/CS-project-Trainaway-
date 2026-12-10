@@ -1,16 +1,16 @@
 """The "fair price" model: what SHOULD a gym cost per month, given what it offers?
 
 Question answered
-    Given a gym's location, facilities, opening hours and whether it is a
-    chain, what monthly price would be typical? Comparing a gym's real price
-    with this "fair price" tells the user whether it is good value.
+    If you know a gym's location, facilities, opening hours and whether it
+    belongs to a chain, what monthly fee would be typical? Putting the real
+    price next to this "fair price" shows the user whether the gym is good value.
 
 Target (y)   monthly-equivalent price on a 12-month commitment, in CHF
-             (real published prices, see ml/features.monthly_price).
-Features (X) see ml/features.ALL_FEATURES.
+             (taken from real published prices, see ml/features.monthly_price).
+Features (X) all columns in ml/features.ALL_FEATURES.
 
-Models compared (all inside scikit-learn pipelines, so pre-processing is
-learned on the training folds only, so there is no data leakage):
+Models compared (all wrapped in scikit-learn pipelines, so pre-processing
+learns from the training folds only and there is no data leakage):
     1. Baseline      : average price of the gym's city (every model must beat it)
     2. Ridge         : linear regression with L2 penalty; coefficients are
                        easy to explain ("a sauna adds ~X CHF/month")
@@ -18,13 +18,13 @@ learned on the training folds only, so there is no data leakage):
                        feature importances
 
 Evaluation
-    Chains charge the same price everywhere (e.g. all 11 Activ Fitness studios
-    in Zurich cost 799/yr). With a normal random K-fold split, other studios
-    of the same chain sit in the training data and the model can simply
-    "remember" the chain price - that would overstate accuracy. We therefore
-    use GroupKFold with the BRAND as group: a chain is either completely in
-    the training folds or completely in the test fold. The random K-fold
-    result is also reported, to show how big that effect is.
+    Chains charge the same price at every site (e.g. all 11 Activ Fitness
+    studios in Zurich cost 799/yr). A normal random K-fold split would put
+    other studios of the same chain into the training data, and the model
+    could simply "remember" the chain price, which would overstate accuracy.
+    So we use GroupKFold with the BRAND as group: a chain sits either entirely
+    in the training folds or entirely in the test fold. The random K-fold
+    score is reported as well, to show how big that effect is.
 
 Run from the project root:  python -m ml.price_model
 """
@@ -60,7 +60,7 @@ from utils.constants import CV_FOLDS, METRICS_PATH, MODEL_PATH, RANDOM_STATE, VA
 
 
 def city_mean_baseline(df, y, cv, groups=None):
-    """Baseline: predict the average price of the gym's city in the training folds."""
+    """Baseline: for each gym, predict the average price of its city in the training folds."""
     pred = np.zeros(len(df))
     for train, test in cv.split(df, y, groups):
         means = pd.Series(y[train]).groupby(df["city"].iloc[train].values).mean()
@@ -70,9 +70,9 @@ def city_mean_baseline(df, y, cv, groups=None):
 
 # Pipelines
 def _preprocessor(features: list[str]) -> ColumnTransformer:
-    """Impute + scale numbers, keep 0/1 flags as they are, one-hot the city.
+    """Fill in and scale the numbers, leave the 0/1 flags untouched, one-hot the city.
 
-    Binary flags are NOT scaled on purpose: then a Ridge coefficient for
+    Binary flags stay unscaled on purpose: that way a Ridge coefficient for
     'has_sauna' reads directly as "CHF per month for having a sauna".
     """
     num = [f for f in NUMERIC_FEATURES if f in features]
@@ -87,7 +87,7 @@ def _preprocessor(features: list[str]) -> ColumnTransformer:
 
 
 def build_models(features: list[str] = ALL_FEATURES) -> dict[str, object]:
-    """Return the two candidate ML models (untrained); the baseline is computed separately."""
+    """Hand back the two candidate ML models, untrained; the baseline is computed elsewhere."""
     return {
         "Ridge regression": Pipeline([
             ("prep", _preprocessor(features)),
@@ -96,8 +96,8 @@ def build_models(features: list[str] = ALL_FEATURES) -> dict[str, object]:
         ]),
         "Random Forest": Pipeline([
             ("prep", _preprocessor(features)),
-            # Shallow trees + min 3 samples per leaf: with ~160 rows, deep
-            # trees would memorise individual gyms (overfitting).
+            # Shallow trees with at least 3 samples per leaf: with ~160 rows, deeper
+            # trees would just memorise individual gyms (overfitting).
             ("model", RandomForestRegressor(n_estimators=300, max_depth=5,
                                             min_samples_leaf=3,
                                             random_state=RANDOM_STATE)),
@@ -108,11 +108,11 @@ def build_models(features: list[str] = ALL_FEATURES) -> dict[str, object]:
 # Data
 def training_data(gyms: pd.DataFrame,
                   community_prices: dict[str, float] | None = None) -> pd.DataFrame:
-    """Select the rows the model learns from.
+    """Filter down to the rows the model learns from.
 
     * only gym types with open gym access (studios sell sessions, see constants)
-    * only gyms with a known price. Published prices win; a price submitted by
-      a user is used only for a gym that has no published price.
+    * only gyms with a known price. Published prices take priority; a price a
+      user submitted only fills in for a gym without a published price.
     """
     df = gyms[gyms["in_model_scope"] == 1].copy()
     df["price_origin"] = np.where(df[TARGET].notna(), "published", None)
@@ -124,7 +124,7 @@ def training_data(gyms: pd.DataFrame,
 
 
 def _scores(y_true, y_pred) -> dict[str, float]:
-    """MAE, RMSE, R² and MAPE, rounded for display."""
+    """MAE, RMSE, R² and MAPE, rounded before they are shown."""
     return {
         "MAE": round(float(mean_absolute_error(y_true, y_pred)), 2),
         "RMSE": round(float(np.sqrt(mean_squared_error(y_true, y_pred))), 2),
@@ -136,9 +136,9 @@ def _scores(y_true, y_pred) -> dict[str, float]:
 # Training + evaluation
 def evaluate_and_train(gyms: pd.DataFrame,
                        community_prices: dict[str, float] | None = None) -> dict:
-    """Cross-validate all models, train the best one on all data, save both.
+    """Cross-validate every model, fit the best one on all the data, save both.
 
-    Returns the metrics dict (also written to ml/metrics.json).
+    Returns the metrics dict (which is also written to ml/metrics.json).
     """
     df = training_data(gyms, community_prices)
     X, y, groups = df[ALL_FEATURES], df[TARGET].to_numpy(), df["brand"]
@@ -171,9 +171,9 @@ def evaluate_and_train(gyms: pd.DataFrame,
     best_name = min(build_models(), key=lambda k: results[k]["grouped_cv"]["MAE"])
     best_model = clone(build_models()[best_name]).fit(X, y)
 
-    # Fair price of each priced gym = prediction from the fold where its
-    # brand was NOT in the training data (out-of-fold). That is the
-    # answer to "what would a gym like this normally cost?".
+    # Fair price of each priced gym = the prediction from the fold that left its
+    # brand out of the training data (out-of-fold). That answers "what would a gym
+    # like this normally cost?".
     oof_best = oof[best_name]
     fair = {gid: round(float(p), 2) for gid, p in zip(df["gym_id"], oof_best)}
 
@@ -206,13 +206,13 @@ def evaluate_and_train(gyms: pd.DataFrame,
 
 
 def _feature_names(pipe: Pipeline) -> list[str]:
-    """Readable names of the columns after pre-processing."""
+    """Human-readable names of the columns once pre-processing is done."""
     names = pipe.named_steps["prep"].get_feature_names_out()
     return [n.split("__", 1)[1] for n in names]   # drop the 'num__' prefix
 
 
 def _importances(rf_pipe: Pipeline) -> dict[str, float]:
-    """Random-forest importances, with the one-hot city columns added up."""
+    """Random-forest feature importances, with the one-hot city columns summed into one value."""
     imp: dict[str, float] = {}
     for name, value in zip(_feature_names(rf_pipe), rf_pipe.named_steps["model"].feature_importances_):
         key = "city" if name.startswith("city_") else name
@@ -228,7 +228,7 @@ def _ridge_coefficients(ridge_pipe: Pipeline) -> dict[str, float]:
 
 # Using the model in the app
 def load_model() -> dict | None:
-    """Load the saved model bundle, or None if it was never trained."""
+    """Load the saved model bundle, or None if it has never been trained."""
     if not MODEL_PATH.exists():
         return None
     with open(MODEL_PATH, "rb") as f:
@@ -236,7 +236,7 @@ def load_model() -> dict | None:
 
 
 def load_metrics() -> dict | None:
-    """Load ml/metrics.json, or None if missing."""
+    """Read ml/metrics.json, or return None if the file does not exist."""
     if not METRICS_PATH.exists():
         return None
     with open(METRICS_PATH, encoding="utf-8") as f:
@@ -258,12 +258,12 @@ def value_label(real: float | None, fair: float | None) -> str:
 
 
 def add_fair_prices(gyms: pd.DataFrame, bundle: dict | None, metrics: dict | None) -> pd.DataFrame:
-    """Add fair_price_chf, value_gap_pct and value_label columns to a gym table.
+    """Add three columns to a gym table: fair_price_chf, value_gap_pct and value_label.
 
-    * priced gyms: out-of-fold prediction from metrics.json (see above)
-    * gyms without a published price: prediction of the final model, shown
-      as an estimate only
-    * studios / martial arts (out of model scope), or gyms we know too
+    * gyms with a published price: out-of-fold prediction from metrics.json (see above)
+    * gyms without a published price: output of the final model, shown only
+      as an estimate
+    * studios / martial arts (outside the model's scope), or gyms we know too
       little about: no fair price ("Not rated")
     """
     df = gyms.copy()
@@ -277,9 +277,9 @@ def add_fair_prices(gyms: pd.DataFrame, bundle: dict | None, metrics: dict | Non
     oof = metrics.get("oof_fair_price", {})
     df.loc[in_scope, "fair_price_chf"] = df.loc[in_scope, "gym_id"].map(oof)
 
-    # Estimate unpriced gyms only if we know something about them: a gym
-    # with no facility information and no location would be outside the
-    # data the model learned from, and its "estimate" would be a guess.
+    # Only estimate unpriced gyms if we know something about them: a gym with no
+    # facility information and no location lies outside the data the model was
+    # trained on, so any "estimate" would be pure guesswork.
     enough_info = (df["n_facilities"] > 0) & df["lat"].notna()
     need = in_scope & df["fair_price_chf"].isna() & enough_info
     if need.any():

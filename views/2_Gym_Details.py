@@ -95,22 +95,22 @@ if gym["value_gap_pct"] is not None:
               delta=f"{gym['value_gap_pct']:+.0f} % vs. fair price")
 
 if gym["in_model_scope"] != 1:
-    st.info("This is a studio / martial-arts school that sells sessions rather than open gym "
-            "access, so our fair-price model does not cover it.")
+    st.info("This is a studio or martial-arts school where you buy single sessions instead of open "
+            "gym access, which means the fair-price model doesn't apply here.")
 elif pd.isna(gym["monthly_price_chf"]):
-    st.info("This gym publishes no price. The fair price is the model's estimate of what a gym "
-            "like this usually costs, so treat it as a rough guide only.")
+    st.info("No pricing information has been posted by this gym. The fair price is the model's "
+            "estimate for similar gyms, so use it merely as a rough reference.")
 if metrics:
     res = metrics["results"]
     model_mae = res[metrics["best_model"]]["grouped_cv"]["MAE"]
     base_mae = res["Baseline (city average)"]["grouped_cv"]["MAE"]
     st.caption(
-        f"Accuracy: on gym brands it has never seen, the model is off by about "
-        f"±{model_mae:.0f} CHF/month on average, only a little better than simply using the "
-        f"city average (±{base_mae:.0f}). So the badge is a hint, not a verdict: Good value = more "
-        f"than {VALUE_THRESHOLD:.0%} below the fair price, Pricey = more than {VALUE_THRESHOLD:.0%} "
-        f"above. For gyms with a published price, the fair price comes from a model that did not "
-        f"see the gym's brand.")
+        f"On brands it has never seen, the model is off by an average of ±{model_mae:.0f} CHF per "
+        f"month, which barely improves on just using the city-wide average (±{base_mae:.0f}). "
+        f"The badge is guidance rather than a final call: anything priced more than "
+        f"{VALUE_THRESHOLD:.0%} under the fair price gets a Good value tag, anything more than "
+        f"{VALUE_THRESHOLD:.0%} above it gets marked Pricey. When a gym publishes a price, its "
+        f"fair price comes from a model trained without that brand.")
 st.plotly_chart(real_vs_fair_scatter(gyms, gym_id), width="stretch")
 
 # Facts
@@ -122,8 +122,8 @@ with f1:
     st.markdown(f"**Opening hours:** {gym['opening_hours'] or 'unknown'}")
     if gym["lat"] is not None and gym["city"] == trip.city:
         d = haversine_km(trip.lat, trip.lon, gym["lat"], gym["lon"])
-        st.markdown(f"**From {trip.place_name}:** {d:.1f} km, about "
-                    f"{estimate_travel_min(d):.0f} min (estimate)")
+        st.markdown(f"**From {trip.place_name}:** {d:.1f} km away, roughly "
+                    f"{estimate_travel_min(d):.0f} min to get there (estimate)")
 with f2:
     if gym["website"]:
         st.markdown(f"**Website:** [{gym['website']}]({gym['website']})")
@@ -133,8 +133,8 @@ with f2:
     if gym["price_notes"]:
         st.markdown(f"**Notes:** {gym['price_notes']}")
     if gym.get("price_from_user"):
-        st.markdown("**Price used:** submitted by a user (this gym publishes no price). "
-                    "See the submissions below.")
+        st.markdown("**Cost applied:** entered by someone using the app (this gym publishes no "
+                    "price). Check out the submissions listed further down.")
 
 # Community prices + where this gym sits among all gyms
 subs = load_user_prices(gym_id)
@@ -144,7 +144,7 @@ if not subs.empty:
     subs["price_type"] = subs["price_type"].map(names)
     st.dataframe(subs[["submitted_at", "price_type", "amount_chf", "source_url", "note"]],
                  hide_index=True, width="stretch")
-st.page_link("views/4_Add_a_Price.py", label="Found a price for this gym? Add it →",
+st.page_link("views/4_Add_a_Price.py", label="Know what this place charges? Submit the price →",
              icon=":material/add_circle:")
 
 footer()

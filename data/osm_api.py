@@ -1,4 +1,4 @@
-"""Client for OpenStreetMap's Overpass API: all gyms around a location.
+"""A client for OpenStreetMap's Overpass API that fetches every gym around a location.
 
 Our dataset (collected with AI assistance) lists 248 gyms.
 OpenStreetMap knows more fitness centres. On the map we show those extra
@@ -31,7 +31,7 @@ HEADERS = {"User-Agent": "TrainAway student project (HSG FCS course)"}
 
 
 def _query(ql: str) -> dict | None:
-    """Send an Overpass QL query to the first server that answers."""
+    """Send an Overpass QL query and use the first server that answers."""
     for url in OVERPASS_SERVERS:
         try:
             resp = requests.post(url, data={"data": ql}, headers=HEADERS, timeout=25)
@@ -54,8 +54,8 @@ def gyms_around(lat: float, lon: float, radius_m: int = 3000) -> tuple[list[dict
     if cached is not None:
         return cached, "cache"
 
-    # 'nwr' = nodes, ways and relations; 'out center' gives a single point
-    # for buildings drawn as areas.
+    # 'nwr' stands for nodes, ways and relations; 'out center' gives a single
+    # point even for buildings that are drawn as areas.
     ql = (f'[out:json][timeout:25];nwr["leisure"="fitness_centre"]'
           f'(around:{radius_m},{lat},{lon});out center tags;')
     data = _query(ql)

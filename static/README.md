@@ -1,15 +1,15 @@
 # Background photo (optional)
 
-Put one picture here named `background.jpg` (or `.jpeg`, `.png`, `.webp`).
-The app shows it behind every page, under a light veil so text stays readable.
-Without a file the page simply stays light grey.
+Drop a single image into this folder called `background.jpg` (or `.jpeg`, `.png`, `.webp`).
+The app displays it as a backdrop on every page, with a light overlay that keeps the content
+legible. Without an image, the background stays light grey.
 
-- Size: about 1920 px wide, JPG or WebP, ideally under 500 KB (it loads on every visit).
-- A calm photo with little detail works best, so text on top stays readable.
-- Use a picture you may use (own photo, or Unsplash / Pexels licence) and name its
-  source in the README credits.
+- Size: roughly 1920 px wide, JPG or WebP, preferably under 500 KB, since it is loaded on every visit.
+- Choose a calm image without busy detail, so text placed on top stays easy to read.
+- Make sure you are allowed to use the image (your own photo, or one under the Unsplash / Pexels
+  licence), and name its source in the credits of the main README.
 
-Code: `_background_css()` in `utils/ui.py`; serving is switched on in
+Code: `_background_css()` in `utils/ui.py`; static file serving is switched on in
 `.streamlit/config.toml` (`enableStaticServing = true`).
 
 Current photo: "Modern gym with treadmills and large windows" by Aalo Lens on Unsplash

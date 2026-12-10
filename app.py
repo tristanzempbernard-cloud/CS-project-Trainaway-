@@ -1,11 +1,11 @@
-"""TrainAway: find the best-value gym for a short stay in a Swiss city.
+"""TrainAway helps you find the best-value gym for a short stay in a Swiss city.
 
-Entry point of the Streamlit app. Run it with:   streamlit run app.py
+This is where the Streamlit app starts. Launch it with:   streamlit run app.py
 
-This file only defines the navigation (which pages exist, their titles and
-icons) and then runs the page the user selected. Each page is a file in
-views/ and contains only display code; the logic lives in data/, ml/ and
-utils/. The problem and the approach are described in README.md.
+The script only sets up the navigation (the available pages with their titles
+and icons) and then loads whichever page the user picked. Every view sits in
+views/ as its own file and holds display code only; all logic lives in data/,
+ml/ and utils/. README.md explains what the project tackles and how it works.
 """
 
 # Sources:
@@ -19,7 +19,8 @@ pages = [
     st.Page("views/1_Find_a_Gym.py", title="Find a gym", icon=":material/search:"),
     st.Page("views/3_Compare.py", title="Compare", icon=":material/compare_arrows:"),
     st.Page("views/4_Add_a_Price.py", title="Add a price", icon=":material/add_circle:"),
-    # hidden = not in the menu; you only reach it by clicking "Details" on a gym
+    # hidden means the page won't show up in the menu; visitors can only reach
+    # it through "Details" on a gym
     st.Page("views/2_Gym_Details.py", title="Gym details", icon=":material/fitness_center:",
             visibility="hidden"),
 ]

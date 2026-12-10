@@ -1,10 +1,10 @@
-"""Client for the Swiss public-transport API transport.opendata.ch.
+"""A client for the Swiss public-transport API at transport.opendata.ch.
 
-Two uses in TrainAway:
-  1. search_places("Zürich HB")  gives the coordinates of where the user stays
-  2. travel_minutes(from, to)    gives the door-to-door public-transport time
+TrainAway uses it for two things:
+  1. search_places("Zürich HB")  returns the coordinates of where the user stays
+  2. travel_minutes(from, to)    returns the door-to-door public-transport time
 
-The API is free and needs no key. Every answer is cached in SQLite
+The API is free and needs no key. Every answer gets cached in SQLite
 (data/db.py, table api_cache). If the API is unreachable, the functions
 return None and the caller falls back to an estimate (utils/geo.py), so the
 app never crashes because of the network.
@@ -30,7 +30,7 @@ HEADERS = {"User-Agent": "TrainAway student project (HSG FCS course)"}
 
 
 def _get_json(path: str, params: dict) -> dict | None:
-    """GET a JSON endpoint; return None on any network or HTTP problem."""
+    """Make a GET request to a JSON endpoint; return None on any network or HTTP error."""
     try:
         resp = requests.get(f"{BASE_URL}/{path}", params=params,
                             headers=HEADERS, timeout=API_TIMEOUT_S)
@@ -42,7 +42,7 @@ def _get_json(path: str, params: dict) -> dict | None:
 
 
 def parse_duration(text: str | None) -> float | None:
-    """Convert the API's '00d00:21:00' format into minutes (21.0)."""
+    """Turn the API's '00d00:21:00' format into minutes (21.0)."""
     if not text:
         return None
     try:
@@ -54,10 +54,11 @@ def parse_duration(text: str | None) -> float | None:
 
 
 def search_places(query: str) -> list[dict]:
-    """Find stations/addresses matching a text, e.g. 'Bern Wankdorf'.
+    """Search for stations or addresses that match a text, e.g. 'Bern Wankdorf'.
 
-    Returns a list of {"name", "lat", "lon"}; empty if nothing found or the
-    API is down. Note: the API calls latitude "x" and longitude "y".
+    Returns a list of {"name", "lat", "lon"}, or an empty list if nothing
+    matches or the API is down. Note: this API calls latitude "x" and
+    longitude "y".
     """
     query = query.strip()
     if not query:
@@ -80,12 +81,12 @@ def search_places(query: str) -> list[dict]:
 
 def travel_minutes(from_lat: float, from_lon: float,
                    to_lat: float, to_lon: float) -> float | None:
-    """Fastest public-transport time (incl. walking) in minutes, or None.
+    """The quickest public-transport time (walking included) in minutes, or None.
 
-    We ask for the next 3 connections and keep the shortest, because the very
-    next departure can be a slow one. Results are cached for 7 days per
-    rounded coordinate pair (rounding to ~100 m makes nearby starts share
-    the cache).
+    We request the next 3 connections and keep the shortest, since the very
+    next departure might be a slow one. Results stay cached for 7 days per
+    rounded coordinate pair (rounding to ~100 m lets nearby starting points
+    share the cache).
     """
     frm = f"{from_lat:.4f},{from_lon:.4f}"
     to = f"{to_lat:.4f},{to_lon:.4f}"

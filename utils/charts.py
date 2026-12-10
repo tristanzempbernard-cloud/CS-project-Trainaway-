@@ -186,8 +186,8 @@ def model_comparison_bar(results: dict) -> go.Figure:
                  color_discrete_sequence=[PRIMARY, MUTED],
                  labels={"MAE": "Mean absolute error (CHF/month)", "model": ""})
     fig.update_traces(texttemplate="%{text:.1f}", textposition="outside")
-    # Legend above the bars: below them it collided with the tilted model
-    # names on narrow screens.
+    # Placing the legend above the bars avoids overlap with the tilted model
+    # names on small screens.
     fig.update_layout(title="Prediction error: lower is better",
                       legend=dict(orientation="h", yanchor="bottom", y=1.02, x=0))
     fig = _style(fig, height=440)
@@ -196,7 +196,7 @@ def model_comparison_bar(results: dict) -> go.Figure:
 
 
 def compare_cost_bar(rows: pd.DataFrame) -> go.Figure:
-    """Compare page: cheapest total cost of each selected gym (winner highlighted)."""
+    """Compare page: lowest total cost of every chosen gym, with the winner marked."""
     cheapest = rows["total_cost_chf"].min()
     colours = [PRIMARY if v == cheapest else MUTED for v in rows["total_cost_chf"]]
     fig = go.Figure(go.Bar(x=rows["name"], y=rows["total_cost_chf"], marker_color=colours,
@@ -210,7 +210,7 @@ def compare_cost_bar(rows: pd.DataFrame) -> go.Figure:
 
 
 def price_distribution(gyms: pd.DataFrame) -> go.Figure:
-    """Model doc chart: monthly prices per city (one dot per gym)."""
+    """Model doc chart: monthly prices for each city, plotted as one dot per gym."""
     df = gyms[gyms["monthly_price_chf"].notna()]
     fig = px.strip(df, x="city", y="monthly_price_chf", hover_name="name",
                    color_discrete_sequence=[PRIMARY],
@@ -220,9 +220,9 @@ def price_distribution(gyms: pd.DataFrame) -> go.Figure:
 
 
 def city_overview(gyms: pd.DataFrame, selected: str | None = None) -> go.Figure:
-    """Home page: monthly price range per city (min-max line, median dot).
+    """Home page: span of monthly prices by city (min-max line, median dot).
 
-    Clickable: the Home page listens to selections and switches the city.
+    The Home page reacts to clicks on it and switches the city.
     """
     df = gyms[gyms["monthly_price_chf"].notna() & (gyms["in_model_scope"] == 1)]
     agg = (df.groupby("city")["monthly_price_chf"]
@@ -251,10 +251,11 @@ def city_overview(gyms: pd.DataFrame, selected: str | None = None) -> go.Figure:
 
 
 def stay_length_curve(curves: dict[str, list[tuple[int, float]]], current_days: int) -> go.Figure:
-    """Gym details: total cost of each access option for every stay length.
+    """Gym details: total cost of each access option across stay lengths.
 
-    Shows where one option overtakes another (e.g. when a 10-entry card stops
-    being cheaper than a monthly pass). The vertical line is the user's stay.
+    Reveals crossover points where one option becomes cheaper than another
+    (e.g. when a 10-entry card stops being cheaper than a monthly pass). A
+    vertical marker shows the user's planned stay.
     """
     fig = go.Figure()
     for i, (name, pts) in enumerate(curves.items()):
@@ -268,8 +269,9 @@ def stay_length_curve(curves: dict[str, list[tuple[int, float]]], current_days: 
     fig.update_layout(title="How the cheapest option changes with the length of your stay",
                       xaxis_title="Days in town", yaxis_title="Total CHF",
                       legend=dict(orientation="h", y=-0.2), hovermode="x unified")
-    # Headroom above the highest line, so the "your stay" label doesn't sit on it,
-    # and a little room on the right, so the last tick label (180) isn't cut.
+    # Extra space above the tallest line keeps the "your stay" label from
+    # overlapping it, plus some padding on the right so the final tick label
+    # (180) stays visible.
     top = max(c for pts in curves.values() for _, c in pts)
     fig.update_yaxes(range=[0, top * 1.18])
     last = max(d for pts in curves.values() for d, _ in pts)

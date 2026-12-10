@@ -1,11 +1,11 @@
-"""Find page: the user describes their stay and gets a ranked list + map.
+"""Find page: users describe their trip and get a ranked list of gyms plus a map.
 
-Layout: a short form with the basics and one big "Find my gym" button;
-budget, travel time and estimates sit under "More filters". Results use the
-full width, with List | Map | Table tabs, and result cards that open the
+Layout: a compact form and one large "Find my gym" button; budget, travel
+time and estimates sit inside the "More filters" section. Results span the
+full width with List | Map | Table tabs, and each result card links to the
 details page.
-All logic is in utils/scoring.py and utils/cost_optimizer.py; this page
-only collects inputs and displays results.
+All logic lives in utils/scoring.py and utils/cost_optimizer.py; this file
+merely gathers the inputs and renders the results.
 """
 
 # AI note: code drafted with Claude (Anthropic, claude.ai)
@@ -27,8 +27,8 @@ trip = get_trip()
 st.session_state.setdefault("live_minutes", {})
 st.session_state.setdefault("compare_ids", [])
 
-page_header("Where will you train?",
-            "Tell me about your stay. I'll find the cheapest way to train near you.")
+page_header("Where do you plan to work out?",
+            "Share some details about your trip, and I'll find the most affordable way to train nearby.")
 
 # 1) The basics (one short form) + "More filters"
 with card("form"):
@@ -48,8 +48,8 @@ with card("form"):
             trip.place_name = place
             trip.lat, trip.lon = LANDMARKS[city][place]
         else:
-            query = st.text_input("Address, hotel area or stop",
-                                  placeholder="e.g. Zürich Hardplatz or Bern Bärenplatz")
+            query = st.text_input("Address, hotel district or stop name",
+                                  placeholder="for example Zürich Hardplatz or Bern Bärenplatz")
             if query:
                 found = search_places(query)
                 if found:
@@ -58,8 +58,8 @@ with card("form"):
                     p = next(p for p in found if p["name"] == choice)
                     trip.place_name, trip.lat, trip.lon = p["name"], p["lat"], p["lon"]
                 else:
-                    st.warning("No match found, or the place search is unreachable right now. "
-                               "Use 'Pick a place' instead.")
+                    st.warning("We could not find a match, or the place search is unavailable at "
+                               "the moment. Switch to 'Pick a place' instead.")
 
     with col_b:
         presets = {"Weekend": (3, 2), "2 weeks": (14, 3), "1 month": (30, 3), "Semester": (120, 3)}
@@ -76,17 +76,17 @@ with card("form"):
         trip_widget(st.pills, "Must have", trip, "facilities", "find_facilities",
                     options=list(FACILITIES), selection_mode="multi",
                     format_func=lambda c: FACILITIES[c],
-                    help="Only gyms known to offer this. Where a gym doesn't say, "
-                         "we don't guess, so this can hide some good gyms.")
+                    help="Only gyms that confirm they offer this appear. When a gym does not say, "
+                         "we refrain from guessing, so some decent gyms might get filtered out.")
         trip.facilities = trip.facilities or []
 
-    with st.expander("More filters: budget, travel time, estimates"):
+    with st.expander("More filters: budget limit, travel time, price estimates"):
         c1, c2 = st.columns(2, gap="large")
-        trip_widget(c1.number_input, "Budget for the whole stay (CHF)", trip, "budget_chf",
+        trip_widget(c1.number_input, "Total budget for the entire visit (CHF)", trip, "budget_chf",
                     "find_budget", min_value=10, max_value=3000, step=10)
         trip_widget(c2.slider, "Max. travel time (min)", trip, "max_travel_min", "find_travel",
                     min_value=5, max_value=60)
-        trip_widget(st.checkbox, "Include gyms without published prices (model estimate)", trip,
+        trip_widget(st.checkbox, "Also show gyms that do not list prices (model estimate)", trip,
                     "include_estimates", "find_estimates")
 
     st.caption(f"{trip.sessions} sessions in {trip.stay_days} days, from {trip.place_name}.")
@@ -106,8 +106,8 @@ results = rank_gyms(gyms, trip, live)
 section(f"{len(results)} gyms match your stay" if not results.empty
         else "No gym matches yet")
 if results.empty:
-    st.warning("No gym matches all your filters. Try a higher budget, a longer travel time "
-               "or fewer required facilities (under More filters).")
+    st.warning("No gym satisfies every filter you set. Consider raising your budget, allowing a "
+               "longer travel time, or removing some required facilities (under More filters).")
     footer()
     st.stop()
 
@@ -115,7 +115,7 @@ if results.empty:
 s1, s2 = st.columns([3, 2], gap="large")
 sort_by = s1.segmented_control(
     "Sort by", ["Best match", "Cheapest", "Closest", "Best value"], default="Best match",
-    key="sort_by", help="Best match = 50 % cost, 30 % travel time, 20 % value for money.")
+    key="sort_by", help="Best match weighs cost at 50 %, travel time at 30 % and value for money at 20 %.")
 n_show = s2.segmented_control("Show", [6, 12, 24], default=6, key="n_show",
                               format_func=lambda n: f"Top {n}") or 6
 sort_cols = {"Cheapest": ("total_cost_chf", True), "Closest": ("travel_min", True),
@@ -158,9 +158,10 @@ with tab_list:
                      label=f"Compare {len(st.session_state['compare_ids'])} selected gym(s) →",
                      icon=":material/compare_arrows:")
 
-    # Live travel times: one API call per gym, so only for the top results and
-    # only when the user asks (keeps the page fast and the API load small).
-    if st.button(f"Get live public-transport times for the top {LIVE_TRAVEL_TOP_N}",
+    # Live travel times: one API request per gym, so we only fetch them for the
+    # top results and only when the user asks (keeps the page quick and the API
+    # load small).
+    if st.button(f"Fetch live public-transport times for the top {LIVE_TRAVEL_TOP_N}",
                  icon=":material/train:"):
         with st.spinner("Asking transport.opendata.ch…"):
             new = dict(live)
@@ -169,7 +170,7 @@ with tab_list:
                 if minutes is not None:
                     new[row.gym_id] = minutes
         if len(new) == len(live):
-            st.warning("The timetable API did not answer. Showing estimated travel times instead.")
+            st.warning("The timetable API failed to respond. Showing estimated travel times instead.")
         else:
             st.session_state["live_minutes"][live_key] = new
             st.rerun()
@@ -182,7 +183,7 @@ with tab_map:
         known = set(gyms["osm_id"].dropna())
         extra = [g for g in osm if g["osm_id"] not in known]
         if status == "unavailable":
-            st.caption("OpenStreetMap (Overpass API) is not reachable right now.")
+            st.caption("OpenStreetMap (Overpass API) is currently unavailable.")
         else:
             st.caption(f"{len(extra)} extra gyms from OpenStreetMap ({status}).")
     st.plotly_chart(gym_map(results, trip.city, trip.lat, trip.lon, extra), width="stretch")
